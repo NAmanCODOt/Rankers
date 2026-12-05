@@ -198,10 +198,8 @@
 
       <!-- Right Controls: Cloud Status + Quick Search + Auth + Profile Pill -->
       <div class="flex items-center gap-2.5">
-        <button onclick="RankersApp.openBackendModal()" id="nav-cloud-status-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-medium text-slate-300" title="Configure Free Supabase Cloud Backend">
-          <span id="nav-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="nav-cloud-label" class="hidden lg:inline">Local Mode</span>
-        </button>
+       
+
 
         <button onclick="RankersApp.openCommandSearch()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-800 border border-white/10 text-xs text-slate-300" title="Quick Search (Ctrl+K)">
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,7 +238,7 @@
       <button onclick="RankersApp.navigate('rankings'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5">Rankings</button>
       <button onclick="RankersApp.navigate('how-it-works'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5">How It Works</button>
       <button onclick="RankersApp.navigate('profile'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5">Profile</button>
-      <button onclick="RankersApp.openBackendModal(); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-indigo-300 hover:bg-white/5">Cloud Backend Setup</button>
+     
     </div>
   </header>
 
@@ -743,10 +741,7 @@
 
           <!-- Actions -->
           <div class="flex flex-wrap items-center gap-3">
-            <button onclick="RankersApp.openBackendModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-indigo-500/30 text-xs font-semibold text-indigo-300">
-              <span>☁️ Cloud Backend Setup</span>
-            </button>
-            <button onclick="RankersApp.copyProfileVerificationCard()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20">
+                      <button onclick="RankersApp.copyProfileVerificationCard()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20">
               <span>Share Summary</span>
             </button>
             <button onclick="RankersApp.resetDemoHistory()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs text-slate-300 hover:text-rose-300">
@@ -949,9 +944,7 @@
         </div>
 
         <div class="pt-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
-          <span>Haven't connected Supabase yet?</span>
-          <button onclick="RankersApp.closeAuthModal(); RankersApp.openBackendModal();" class="text-indigo-400 hover:underline font-medium">Open Cloud Setup →</button>
-        </div>
+                  </div>
       </div>
 
       <!-- Logged In Status -->
@@ -1103,7 +1096,7 @@ create policy "Anyone can insert completed test attempts"
         <div>
           <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-3">Cloud & Privacy</h4>
           <ul class="space-y-2 text-xs text-slate-400">
-            <li><button onclick="RankersApp.openBackendModal()" class="hover:text-indigo-300 text-indigo-400 font-medium">Supabase Cloud Setup</button></li>
+           
             <li><button onclick="RankersApp.openAuthModal()" class="hover:text-white">Sign In / Account</button></li>
             <li><button onclick="RankersApp.showToast('All scores are stored cleanly in your browser or connected Supabase project.')" class="hover:text-white">Privacy Policy</button></li>
           </ul>
