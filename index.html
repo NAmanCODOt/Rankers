@@ -926,7 +926,7 @@
           <input id="auth-name-input" type="text" placeholder="e.g. Aryan, Alex, Nova..." class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address (for Supabase Cloud Sync)</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address (for Cloud Sync)</label>
           <input id="auth-email-input" type="email" placeholder="you@example.com" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
@@ -951,7 +951,7 @@
       <div id="auth-loggedin-container" class="hidden mt-5 space-y-4">
         <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
           <div class="font-bold text-white text-sm" id="auth-current-email">Signed in</div>
-          <p class="mt-1 text-emerald-300/90">Your test attempts are synced directly with your Supabase cloud database.</p>
+          <p class="mt-1 text-emerald-300/90">Your test attempts are synced directly with the cloud database.</p>
         </div>
         <button onclick="RankersApp.handleSupabaseSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-200">
           Sign Out
@@ -966,7 +966,7 @@
       <div class="flex items-center justify-between pb-4 border-b border-white/10">
         <div>
           <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">100% Free Cloud Database</div>
-          <h3 class="font-display text-xl font-bold text-white">Supabase Backend Connector</h3>
+          <h3 class="font-display text-xl font-bold text-white">Backend Connector</h3>
         </div>
         <button onclick="RankersApp.closeBackendModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-400 hover:text-white">✕</button>
       </div>
@@ -1104,7 +1104,7 @@ create policy "Anyone can insert completed test attempts"
       </div>
 
       <div class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-        <div>© 2026 RANKERS Platform. Built for fast, static hosting & Supabase cloud scaling.</div>
+        <div>© 2026 RANKERS Platform. Built for fast, static hosting & cloud scaling.</div>
         <div>Knowledge has a rank.</div>
       </div>
     </div>
@@ -1902,7 +1902,7 @@ create policy "Anyone can insert completed test attempts"
         localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
         await this.initSupabaseClient();
         this.closeBackendModal();
-        this.showToast("☁️ Connected to Supabase Cloud Backend!");
+        this.showToast("☁️ Connected to Cloud Backend!");
       },
 
       disconnectSupabaseConfig() {
@@ -2008,7 +2008,7 @@ create policy "Anyone can insert completed test attempts"
         }
 
         if (!email || !password) {
-          this.showToast("Enter your email and password to sign in to Supabase Cloud.");
+          this.showToast("Enter your email and password to sign in to Cloud.");
           return;
         }
 
