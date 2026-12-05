@@ -1,0 +1,3218 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RANKERS — Knowledge Has a Rank | Universal Knowledge Assessment Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#06070B',
+              900: '#0B0D14',
+              800: '#111522',
+              700: '#181E30',
+              600: '#232B42'
+            },
+            accent: {
+              blue: '#3B82F6',
+              cyan: '#06B6D4',
+              violet: '#8B5CF6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       RANKERS DESIGN SYSTEM TOKENS & CORE STYLING (css/tokens.css equivalent)
+       ========================================================================== */
+    :root {
+      --bg-primary: #06070B;
+      --bg-elevated: #0B0D14;
+      --bg-surface: rgba(17, 21, 34, 0.72);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(59, 130, 246, 0.45);
+      --accent-blue: #3B82F6;
+      --accent-cyan: #06B6D4;
+      --accent-violet: #8B5CF6;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: #F1F5F9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      selection-background-color: rgba(59, 130, 246, 0.3);
+    }
+
+    /* Ambient Atmospheric Lighting */
+    .ambient-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(59, 130, 246, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(139, 92, 246, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.06) 0%, transparent 50%);
+    }
+
+    .architectural-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-size: 56px 56px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at 50% 30%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 35%, transparent 85%);
+    }
+
+    /* Glass Panels & Cards */
+    .glass-panel {
+      background: rgba(11, 13, 20, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(17, 21, 34, 0.75) 0%, rgba(11, 13, 20, 0.88) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.24s ease,
+                  box-shadow 0.24s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(59, 130, 246, 0.4);
+      box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.75), 0 0 24px -8px rgba(59, 130, 246, 0.22);
+    }
+
+    /* Precision Tabular Numerals */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06070B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E2538;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B82F6;
+    }
+
+    /* View Switching Animation */
+    .view-section {
+      display: none;
+      animation: viewFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle pulse for active telemetry dot */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .telemetry-dot {
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- Background Atmosphere -->
+  <div class="ambient-mesh"></div>
+  <div class="architectural-grid"></div>
+
+  <!-- ==========================================================================
+       TOP SANDBOX TRANSPARENCY & ROUTE INDICATOR BAR
+       ========================================================================== -->
+  <div class="relative z-40 bg-obsidian-950/90 border-b border-white/[0.06] px-4 py-1.5 text-[11px] font-mono text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 telemetry-dot"></span>
+          DEMO DATA — SANDBOX ENVIRONMENT
+        </span>
+        <span class="hidden sm:inline text-slate-500">All benchmark leaderboards & platform counters are simulated until production Supabase sync.</span>
+      </div>
+      <div class="flex items-center gap-3 ml-auto">
+        <span class="text-slate-500">Active Module:</span>
+        <code id="active-route-indicator" class="px-2 py-0.5 rounded bg-obsidian-800 border border-white/10 text-cyan-400">index.html</code>
+        <button onclick="RankersApp.openArchitectureModal()" class="text-blue-400 hover:text-blue-300 underline underline-offset-2 transition">
+          Inspect 14-File Static Architecture
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       PRIMARY STICKY NAVIGATION BAR (Shared Component across all views)
+       ========================================================================== -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand Emblem -->
+      <a href="#index" onclick="RankersApp.navigate('index'); return false;" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600/25 via-cyan-500/20 to-violet-600/25 border border-blue-500/40 flex items-center justify-center shadow-inner group-hover:border-cyan-400 transition">
+          <svg class="w-5 h-5 text-blue-400 group-hover:text-cyan-300 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold tracking-[0.16em] text-white text-base">RANKERS</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">v1.0</span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 tracking-wider hidden sm:block">GLOBAL KNOWLEDGE LEDGER</span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-obsidian-950/60 p-1 rounded-xl border border-white/[0.07]">
+        <button data-nav="index" onclick="RankersApp.navigate('index')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium transition text-white bg-blue-600/20 border border-blue-500/40">
+          Overview
+        </button>
+        <button data-nav="explore" onclick="RankersApp.navigate('explore')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition border border-transparent">
+          Explore <span id="nav-field-count" class="ml-1 text-[10px] font-mono text-cyan-400">26</span>
+        </button>
+        <button data-nav="rankings" onclick="RankersApp.navigate('rankings')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition border border-transparent">
+          Rankings
+        </button>
+        <button data-nav="how-it-works" onclick="RankersApp.navigate('how-it-works')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition border border-transparent">
+          How It Works
+        </button>
+        <button data-nav="profile" onclick="RankersApp.navigate('profile')" class="nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition border border-transparent">
+          Profile
+        </button>
+      </nav>
+
+      <!-- Right Controls: Command Search + User Identity Pill -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="RankersApp.openCommandSearch()" class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-obsidian-950/90 hover:bg-obsidian-800 border border-white/10 text-xs text-slate-300 transition" title="Quick Field Search (Ctrl+K)">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <span class="hidden sm:inline text-slate-400">Find field...</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-obsidian-800 text-slate-400 rounded border border-white/10">Ctrl K</kbd>
+        </button>
+
+        <button onclick="RankersApp.navigate('profile')" class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-lg bg-obsidian-800/90 hover:bg-obsidian-700 border border-white/10 transition group">
+          <div class="w-6 h-6 rounded-md bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-[11px] font-mono font-bold text-obsidian-950">
+            AK
+          </div>
+          <div class="text-left hidden sm:block">
+            <div class="text-[11px] font-medium text-white leading-none group-hover:text-cyan-300 transition" id="nav-user-name">A. Kestrel</div>
+            <div class="text-[9px] font-mono text-slate-400 leading-tight mt-0.5" id="nav-user-percentile">Top --%</div>
+          </div>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="RankersApp.toggleMobileMenu()" class="md:hidden p-2 rounded-lg bg-obsidian-800 border border-white/10 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-white/10 bg-obsidian-900 px-4 py-3 space-y-1.5">
+      <button onclick="RankersApp.navigate('index'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/5">Overview (index.html)</button>
+      <button onclick="RankersApp.navigate('explore'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/5">Explore Fields (explore.html)</button>
+      <button onclick="RankersApp.navigate('rankings'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/5">Global Rankings (rankings.html)</button>
+      <button onclick="RankersApp.navigate('how-it-works'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/5">How It Works (about.html)</button>
+      <button onclick="RankersApp.navigate('profile'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/5">Identity Dashboard (profile.html)</button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN APPLICATION CONTAINER
+       ========================================================================== -->
+  <main class="relative z-10 flex-1">
+
+    <!-- ========================================================================
+         VIEW 1: LANDING PAGE (index.html)
+         ======================================================================== -->
+    <section id="view-index" class="view-section active">
+      
+      <!-- HERO SECTION -->
+      <div class="relative pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-white/[0.07]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mx-auto text-center">
+            
+            <!-- Status Eyebrow -->
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-xs font-mono text-blue-300 mb-6">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              UNIVERSAL KNOWLEDGE BENCHMARKING ENGINE • 13 DOMAINS
+            </div>
+
+            <!-- Main Headline -->
+            <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.06]">
+              Knowledge has a <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-violet-400">rank.</span>
+            </h1>
+
+            <!-- Concise Mission Statement -->
+            <p class="mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto font-normal">
+              Select an independent field of human knowledge, complete a standardized timed evaluation, and discover your calibrated score and percentile standing across our global competitive knowledge ecosystem.
+            </p>
+
+            <!-- CENTRAL INTERACTIVE SEARCH BAR -->
+            <div class="mt-9 max-w-2xl mx-auto relative">
+              <div class="relative flex items-center glass-panel rounded-2xl p-2 border border-white/15 focus-within:border-blue-500/70 shadow-2xl shadow-blue-950/20 transition">
+                <div class="pl-3.5 pr-2 text-slate-400">
+                  <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                  </svg>
+                </div>
+                <input 
+                  id="hero-search-input"
+                  type="text" 
+                  placeholder="Search any field: Mathematics, Astronomy, Systems Programming, Football, World History..." 
+                  class="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none py-2.5 pr-3"
+                  autocomplete="off"
+                  oninput="RankersApp.handleHeroSearch(this.value)"
+                />
+                <button onclick="RankersApp.navigate('explore')" class="shrink-0 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-medium text-white transition shadow-lg shadow-blue-600/25">
+                  Explore Catalogue
+                </button>
+              </div>
+
+              <!-- Instant Search Results Dropdown -->
+              <div id="hero-search-dropdown" class="hidden absolute left-0 right-0 mt-2 glass-panel rounded-2xl border border-white/15 shadow-2xl overflow-hidden z-30 text-left max-h-96 overflow-y-auto">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- Quick-Launch Field Pills -->
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span class="text-slate-500 font-mono text-[11px] mr-1">DIRECT ACCESS:</span>
+              <button onclick="RankersApp.openFieldDetail('FLD-ACA-001')" class="px-3 py-1 rounded-full bg-obsidian-800/90 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-white transition">Mathematics</button>
+              <button onclick="RankersApp.openFieldDetail('FLD-SCI-002')" class="px-3 py-1 rounded-full bg-obsidian-800/90 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-white transition">Astronomy & Astrophysics</button>
+              <button onclick="RankersApp.openFieldDetail('FLD-PRG-003')" class="px-3 py-1 rounded-full bg-obsidian-800/90 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-white transition">Systems Programming</button>
+              <button onclick="RankersApp.openFieldDetail('FLD-SPO-004')" class="px-3 py-1 rounded-full bg-obsidian-800/90 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-white transition">Football Tactics & History</button>
+              <button onclick="RankersApp.openFieldDetail('FLD-HUM-005')" class="px-3 py-1 rounded-full bg-obsidian-800/90 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-white transition">Cognitive Psychology</button>
+              <button onclick="RankersApp.openFieldDetail('FLD-HIS-006')" class="px-3 py-1 rounded-full bg-obsidian-800/90 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-white transition">World History</button>
+            </div>
+          </div>
+
+          <!-- PLATFORM TELEMETRY BAR (Explicitly Tagged Demo Data) -->
+          <div class="mt-14 glass-card rounded-2xl p-5 sm:p-6 border border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/[0.07]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span class="text-xs font-mono uppercase tracking-wider text-slate-300">PLATFORM CALIBRATION TELEMETRY</span>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                [DEMO TELEMETRY — SANDBOX BENCHMARK DATA]
+              </span>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+              <div>
+                <div class="text-xs font-mono text-slate-400">ACTIVE & ROADMAP FIELDS</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums" id="stat-active-fields">26</span>
+                  <span class="text-xs font-mono text-cyan-400">/ 1,000+ Target</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-400">Flat independent field architecture</p>
+              </div>
+              <div>
+                <div class="text-xs font-mono text-slate-400">CALIBRATED QUESTION TARGET</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">200</span>
+                  <span class="text-xs font-mono text-blue-400">Qs / Field Bank</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-400">Balanced Foundational / Analytical / Master</p>
+              </div>
+              <div>
+                <div class="text-xs font-mono text-slate-400">SIMULATED SANDBOX COHORT</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">14,820</span>
+                  <span class="text-xs font-mono text-amber-300">[DEMO]</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-400">Synthetic distribution for percentile curve</p>
+              </div>
+              <div>
+                <div class="text-xs font-mono text-slate-400">YOUR VERIFIED ATTEMPTS</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="font-display text-2xl sm:text-3xl font-bold text-cyan-300 tabular-nums" id="stat-user-attempts">0</span>
+                  <span class="text-xs font-mono text-slate-400">Local Ledger</span>
+                </div>
+                <p class="mt-1 text-[11px] text-slate-400">Persisted in browser storage</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FEATURED KNOWLEDGE FIELDS SECTION -->
+      <div class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-blue-400 mb-1.5">01 // CORE BENCHMARKS</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Featured Knowledge Fields</h2>
+            <p class="text-sm text-slate-400 mt-1">Each subject operates as an independent testing category with its own calibrated bank and leaderboard.</p>
+          </div>
+          <button onclick="RankersApp.navigate('explore')" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-medium text-slate-200 transition">
+            <span>View All 26 Fields</span>
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+
+        <!-- Featured Fields Grid (Populated via JS) -->
+        <div id="featured-fields-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- DOMAIN TAXONOMY (13 BROAD DOMAINS, FLAT FIELD ARCHITECTURE) -->
+      <div class="py-14 bg-obsidian-900/50 border-y border-white/[0.07]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1.5">02 // UNIVERSAL TAXONOMY</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">13 Knowledge Domains. Zero Nested Mazes.</h2>
+              <p class="text-sm text-slate-400 mt-1">Filter directly by macro-domain to launch independent field assessments immediately.</p>
+            </div>
+          </div>
+
+          <div id="landing-domains-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- UNEXPECTED DISCOVERY: OUTLIER & SPECIALIZED FIELDS -->
+      <div class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-violet-400 mb-1.5">03 // SPECIALIZED DISCOVERY</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Unexpected & High-Precision Fields</h2>
+            <p class="text-sm text-slate-400 mt-1">Beyond standard curricula—discover how you rank in specialized interdisciplinary and technical arenas.</p>
+          </div>
+        </div>
+
+        <div id="unexpected-fields-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- GLOBAL LEADERBOARD PREVIEW SECTION -->
+      <div class="py-16 bg-obsidian-900/60 border-t border-white/[0.07]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-xs font-mono uppercase tracking-widest text-blue-400">04 // FIELD STANDINGS PREVIEW</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  [SIMULATED BENCHMARK RECORDS]
+                </span>
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Independent Field Leaderboards</h2>
+              <p class="text-sm text-slate-400 mt-1">Complete an assessment in any field to inject your verified attempt directly into the standings below.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="preview-leaderboard-select" class="text-xs font-mono text-slate-400">SELECT FIELD:</label>
+              <select id="preview-leaderboard-select" onchange="RankersApp.renderLandingLeaderboardPreview(this.value)" class="bg-obsidian-950 border border-white/15 rounded-xl px-3.5 py-2 text-xs font-medium text-white focus:outline-none focus:border-blue-500">
+                <!-- Populated by JS -->
+              </select>
+              <button onclick="RankersApp.navigate('rankings')" class="px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-xs font-medium text-blue-300 transition">
+                Open Full Rankings
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 bg-obsidian-950/70 text-[11px] font-mono uppercase text-slate-400">
+                    <th class="py-3.5 px-4">Rank</th>
+                    <th class="py-3.5 px-4">Participant</th>
+                    <th class="py-3.5 px-4">Field ID</th>
+                    <th class="py-3.5 px-4">Calibrated Score</th>
+                    <th class="py-3.5 px-4">Percentile</th>
+                    <th class="py-3.5 px-4">Time Used</th>
+                    <th class="py-3.5 px-4 text-right">Record Type</th>
+                  </tr>
+                </thead>
+                <tbody id="landing-leaderboard-tbody" class="divide-y divide-white/[0.06] text-xs sm:text-sm">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOW RANKERS WORKS (4-STAGE PIPELINE) -->
+      <div class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-white/[0.07]">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1.5">05 // EVALUATION PROTOCOL</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">How Rankers Quantifies Mastery</h2>
+          <p class="text-sm text-slate-400 mt-2">Designed for psychometric rigor, speed-adjusted accuracy, and tamper-resistant backend verification.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-blue-400 mb-3">STAGE 01</div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Independent Field Selection</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Choose any distinct field without navigating nested sub-tree clutter. Each field has an isolated 200-question target calibration bank.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-cyan-400 mb-3">STAGE 02</div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Stratified Timed Sampling</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">The assessment engine draws a randomized, difficulty-balanced sample (Foundational 40%, Analytical 40%, Master 20%) under strict timer enforcement.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-violet-400 mb-3">STAGE 03</div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Percentile Curve Calibration</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Raw accuracy and completion efficiency are mapped against the field's historical distribution to compute a standardized score (0–1000) and percentile.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-6 relative">
+            <div class="text-xs font-mono text-emerald-400 mb-3">STAGE 04</div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Persistent Identity Ledger</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Results update your Rankers Identity Profile, unlock achievement tiers, and register on the independent field leaderboard.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================
+         VIEW 2: EXPLORE ALL FIELDS CATALOGUE (explore.html)
+         ======================================================================== -->
+    <section id="view-explore" class="view-section py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">MODULE // explore.html</div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-white">Universal Field Catalogue</h1>
+          <p class="text-sm text-slate-400 mt-1">Browse all 13 macro-domains. Launch a live demonstration assessment or inspect question bank telemetry.</p>
+        </div>
+
+        <!-- Search & Sort Controls -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative">
+            <input 
+              id="explore-search-input"
+              type="text" 
+              placeholder="Filter by title, domain, or ID..." 
+              oninput="RankersApp.renderExploreCatalogue()"
+              class="w-64 bg-obsidian-900 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+
+          <select id="explore-sort-select" onchange="RankersApp.renderExploreCatalogue()" class="bg-obsidian-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="featured">Sort: Featured Calibration</option>
+            <option value="az">Sort: Alphabetical (A–Z)</option>
+            <option value="participants">Sort: Demo Cohort Size</option>
+            <option value="difficulty">Sort: Master Tier Weight</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 13 Domain Filter Pills -->
+      <div id="explore-domain-pills" class="flex items-center gap-2 overflow-x-auto py-5 no-scrollbar">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Catalogue Grid -->
+      <div id="explore-fields-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-2">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 3: INDIVIDUAL FIELD OVERVIEW (field.html)
+         ======================================================================== -->
+    <section id="view-field" class="view-section py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="field-detail-container">
+        <!-- Populated dynamically when a user inspects any field -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 4: REUSABLE ASSESSMENT ENGINE (test.html)
+         ======================================================================== -->
+    <section id="view-test" class="view-section py-8 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Top Assessment Telemetry Header -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-white/10 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span id="test-field-badge" class="px-2.5 py-1 rounded-lg bg-blue-500/15 border border-blue-500/30 font-mono text-xs text-blue-300">FLD-000</span>
+            <div>
+              <h1 id="test-field-title" class="font-display text-lg sm:text-xl font-bold text-white">Field Assessment</h1>
+              <p id="test-field-domain" class="text-xs font-mono text-slate-400">Domain • Standardized Evaluation</p>
+            </div>
+          </div>
+
+          <!-- Timer & Abort / Submit Controls -->
+          <div class="flex items-center gap-4 ml-auto">
+            <div class="px-3.5 py-2 rounded-xl bg-obsidian-950 border border-white/10 flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <div>
+                <div class="text-[10px] font-mono text-slate-400 leading-none">TIME REMAINING</div>
+                <div id="test-timer-display" class="font-mono text-base font-bold text-white tabular-nums leading-tight">10:00</div>
+              </div>
+            </div>
+
+            <button onclick="RankersApp.openSubmitConfirmationModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition">
+              Finalize & Score
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mt-4 pt-3 border-t border-white/[0.06] flex items-center gap-4">
+          <div class="flex-1 h-2 bg-obsidian-950 rounded-full overflow-hidden border border-white/5">
+            <div id="test-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="test-progress-label" class="text-xs font-mono text-slate-300 tabular-nums shrink-0">0 / 10 Answered</span>
+        </div>
+      </div>
+
+      <!-- Assessment Workspace Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left/Main Question Card (8 cols) -->
+        <div class="lg:col-span-8">
+          <div class="glass-card rounded-2xl p-6 sm:p-8 border border-white/10 flex flex-col justify-between min-h-[420px]">
+            
+            <div>
+              <!-- Question Meta Header -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-white/[0.07]">
+                <div class="flex items-center gap-2.5">
+                  <span id="test-q-index" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-obsidian-950 border border-white/10 text-cyan-300">
+                    QUESTION 01 / 10
+                  </span>
+                  <span id="test-q-difficulty" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                    ANALYTICAL TIER
+                  </span>
+                </div>
+
+                <button id="test-flag-btn" onclick="RankersApp.toggleFlagCurrentQuestion()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-obsidian-950 hover:bg-obsidian-800 border border-white/10 text-xs font-mono text-slate-300 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                  </svg>
+                  <span id="test-flag-label">Flag for Review (F)</span>
+                </button>
+              </div>
+
+              <!-- Question Stem -->
+              <h2 id="test-q-prompt" class="font-display text-lg sm:text-xl font-semibold text-white leading-relaxed mb-6">
+                Loading calibrated question prompt...
+              </h2>
+
+              <!-- Options List -->
+              <div id="test-options-container" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="mt-8 pt-5 border-t border-white/[0.07] flex items-center justify-between">
+              <button id="test-prev-btn" onclick="RankersApp.stepQuestion(-1)" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-medium text-slate-200 disabled:opacity-40 disabled:pointer-events-none transition">
+                ← Previous (P)
+              </button>
+
+              <span class="hidden sm:inline text-[11px] font-mono text-slate-500">
+                Shortcuts: [1-4] Select Option • [F] Flag • [N/P] Navigate
+              </span>
+
+              <button id="test-next-btn" onclick="RankersApp.stepQuestion(1)" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-medium text-white transition">
+                Next Question (N) →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Question Matrix & Security Notice (4 cols) -->
+        <div class="lg:col-span-4 space-y-5">
+          
+          <!-- Navigator Matrix -->
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-300">QUESTION MATRIX</span>
+              <span class="text-[11px] font-mono text-slate-400">20–25 Q Prod / 10 Q Demo</span>
+            </div>
+            <div id="test-matrix-grid" class="grid grid-cols-5 gap-2">
+              <!-- Matrix buttons populated by JS -->
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/[0.06] grid grid-cols-3 gap-2 text-[10px] font-mono text-slate-400">
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></span> Answered</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/80 inline-block"></span> Flagged</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-obsidian-950 border border-white/20 inline-block"></span> Pending</div>
+            </div>
+          </div>
+
+          <!-- Production Security & Validation Notice -->
+          <div class="glass-card rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>SCORING ARCHITECTURE</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              In this local static sandbox, scoring is executed via the client-side <code class="text-cyan-300 font-mono">MockVerificationService</code> so the prototype runs offline out-of-the-box on Windows 7 or GitHub Pages.
+            </p>
+            <p class="text-xs text-slate-400 leading-relaxed mt-2">
+              In production, answer keys never ship to the browser; response payloads are validated securely inside a Supabase PostgreSQL RPC / Edge Function.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 5: ASSESSMENT RESULTS & PERCENTILE BREAKDOWN (results.html)
+         ======================================================================== -->
+    <section id="view-results" class="view-section py-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="results-detail-container">
+        <!-- Populated dynamically upon assessment completion -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 6: GLOBAL RANKINGS & FIELD LEADERBOARDS (rankings.html)
+         ======================================================================== -->
+    <section id="view-rankings" class="view-section py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-8 border-b border-white/[0.08]">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-xs font-mono uppercase tracking-widest text-blue-400">MODULE // rankings.html</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              [SANDBOX DEMO LEADERBOARD — SYNTHETIC COHORT + YOUR LOCAL ATTEMPTS]
+            </span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-white">Independent Field Leaderboards</h1>
+          <p class="text-sm text-slate-400 mt-1">Every field maintains an isolated global ledger. Select any field to inspect calibrated scores, percentiles, and your verified position.</p>
+        </div>
+
+        <!-- Field Switcher & Search -->
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="rankings-field-select" onchange="RankersApp.renderRankingsView(this.value)" class="bg-obsidian-900 border border-white/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium text-white focus:outline-none focus:border-blue-500">
+            <!-- Populated by JS -->
+          </select>
+          <button onclick="RankersApp.launchCurrentRankingFieldTest()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-semibold text-white transition">
+            Challenge This Field →
+          </button>
+        </div>
+      </div>
+
+      <!-- Top 3 Podium Cards + Field Telemetry Summary -->
+      <div id="rankings-podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-5 my-8">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Filter & Table Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <input 
+            id="rankings-participant-search" 
+            type="text" 
+            placeholder="Filter participant or ID..." 
+            oninput="RankersApp.renderRankingsTableOnly()"
+            class="bg-obsidian-900 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+          <span>SORT BY:</span>
+          <button onclick="RankersApp.setRankingsSort('score')" id="sort-btn-score" class="px-3 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300">Calibrated Score</button>
+          <button onclick="RankersApp.setRankingsSort('time')" id="sort-btn-time" class="px-3 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-slate-300">Fastest Time</button>
+        </div>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div class="glass-card rounded-2xl overflow-hidden border border-white/10">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 bg-obsidian-950/80 text-[11px] font-mono uppercase text-slate-400">
+                <th class="py-3.5 px-4">Rank</th>
+                <th class="py-3.5 px-4">Participant Identity</th>
+                <th class="py-3.5 px-4">Calibrated Score</th>
+                <th class="py-3.5 px-4">Percentile Standing</th>
+                <th class="py-3.5 px-4">Accuracy</th>
+                <th class="py-3.5 px-4">Completion Time</th>
+                <th class="py-3.5 px-4 text-right">Verification Status</th>
+              </tr>
+            </thead>
+            <tbody id="rankings-table-tbody" class="divide-y divide-white/[0.06] text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 7: IDENTITY DASHBOARD PROFILE (profile.html)
+         ======================================================================== -->
+    <section id="view-profile" class="view-section py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Top Identity Banner -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 border border-white/10 mb-8 relative overflow-hidden">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <!-- Avatar -->
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-600 via-cyan-500 to-violet-600 p-0.5 shadow-xl">
+              <div class="w-full h-full rounded-[14px] bg-obsidian-950 flex items-center justify-center font-display text-2xl font-bold text-white">
+                AK
+              </div>
+            </div>
+
+            <!-- Identity Metadata -->
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="font-display text-2xl sm:text-3xl font-bold text-white" id="profile-display-name">A. Kestrel</h1>
+                <span class="px-2.5 py-0.5 rounded-md bg-blue-500/15 border border-blue-500/30 font-mono text-xs text-blue-300">
+                  UID: RNK-8849-X
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 font-mono text-[11px] text-emerald-300">
+                  SANDBOX VERIFIED SCHOLAR
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+                Universal Knowledge Participant • Ledger Initialized: <span class="font-mono text-slate-300">2025-01-15</span> • Local Persistence Active
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions: Share Profile Card + Reset Sandbox -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="RankersApp.copyProfileVerificationCard()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-lg shadow-blue-600/25 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              <span>Copy Shareable Verification Card</span>
+            </button>
+            <button onclick="RankersApp.resetDemoHistory()" class="px-3.5 py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-xs font-mono text-slate-400 hover:text-rose-300 transition">
+              Reset Demo Ledger
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Core Identity Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t border-white/[0.08]">
+          <div class="p-4 rounded-xl bg-obsidian-950/70 border border-white/[0.06]">
+            <div class="text-[11px] font-mono text-slate-400">FIELDS ATTEMPTED</div>
+            <div id="profile-stat-fields" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">3</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Across 13 macro-domains</div>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian-950/70 border border-white/[0.06]">
+            <div class="text-[11px] font-mono text-slate-400">HIGHEST PERCENTILE ACHIEVED</div>
+            <div id="profile-stat-percentile" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-cyan-300 tabular-nums">96.4%</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Peak cohort placement</div>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian-950/70 border border-white/[0.06]">
+            <div class="text-[11px] font-mono text-slate-400">PERSONAL PEAK SCORE</div>
+            <div id="profile-stat-best-score" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-blue-400 tabular-nums">920</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Out of 1,000 calibrated max</div>
+          </div>
+          <div class="p-4 rounded-xl bg-obsidian-950/70 border border-white/[0.06]">
+            <div class="text-[11px] font-mono text-slate-400">TOTAL VERIFIED EVALUATIONS</div>
+            <div id="profile-stat-attempts" class="mt-1 font-display text-2xl sm:text-3xl font-bold text-violet-300 tabular-nums">3</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Saved in local ledger</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Content Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 8 Cols: Personal Best by Field + Assessment Attempt History -->
+        <div class="lg:col-span-8 space-y-6">
+          
+          <!-- Personal Best Standings by Field -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-display text-lg font-bold text-white">Personal Best Field Standings</h2>
+                <p class="text-xs text-slate-400">Your highest calibrated performance in each attempted knowledge field.</p>
+              </div>
+              <button onclick="RankersApp.navigate('explore')" class="text-xs font-mono text-blue-400 hover:text-blue-300">+ Attempt New Field</button>
+            </div>
+            <div id="profile-personal-bests-list" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Chronological Assessment Ledger (history.html integration) -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-display text-lg font-bold text-white">Recent Assessment Ledger</h2>
+                <p class="text-xs text-slate-400">Chronological log of all completed timed evaluations.</p>
+              </div>
+              <span class="text-[11px] font-mono text-slate-500">MODULE // history.html</span>
+            </div>
+            <div id="profile-recent-history-list" class="divide-y divide-white/[0.06]">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Achievement Badges & Favourite Fields -->
+        <div class="lg:col-span-4 space-y-6">
+          
+          <!-- Achievement Badges (achievements.html integration) -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display text-lg font-bold text-white">Achievement Badges</h2>
+              <span class="text-[10px] font-mono text-cyan-400">VERIFIED MILESTONES</span>
+            </div>
+            <div id="profile-achievements-grid" class="grid grid-cols-1 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Pinned / Favourite Fields -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10">
+            <h2 class="font-display text-lg font-bold text-white mb-1">Pinned Focus Fields</h2>
+            <p class="text-xs text-slate-400 mb-4">Quick-launch fields bookmarked for recurring percentile calibration.</p>
+            <div id="profile-favourites-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================================
+         VIEW 8: HOW IT WORKS & ARCHITECTURAL BLUEPRINT (about.html)
+         ======================================================================== -->
+    <section id="view-how-it-works" class="view-section py-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-8 pb-6 border-b border-white/[0.08]">
+        <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">SYSTEM SPECIFICATION // about.html</div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white">Platform Architecture & Psychometric Engine</h1>
+        <p class="text-sm text-slate-400 mt-1">How Rankers scales to 1,000+ fields while remaining 100% buildable on Windows 7, GitHub Pages, and Supabase.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div class="glass-card rounded-2xl p-6 border border-white/10">
+          <div class="text-xs font-mono text-blue-400 mb-2">01 // FLAT TAXONOMY ARCHITECTURE</div>
+          <h3 class="font-display text-xl font-bold text-white mb-2">Independent Field Silos</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Traditional quiz sites trap users inside deeply nested category trees. In Rankers, every field—whether <span class="text-white font-medium">Mathematics</span>, <span class="text-white font-medium">Systems Programming</span>, <span class="text-white font-medium">Football Tactics</span>, or <span class="text-white font-medium">Horology</span>—operates as a first-class entity with a unique identifier (<code class="text-cyan-300 font-mono">FLD-DOM-XXX</code>), a dedicated 200-question calibrated bank target, and an isolated global leaderboard.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-white/10">
+          <div class="text-xs font-mono text-cyan-400 mb-2">02 // SERVER-VERIFIED SCORING READY</div>
+          <h3 class="font-display text-xl font-bold text-white mb-2">Zero Exposed Answer Keys in Production</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            While this local static build includes a client-side <code class="text-cyan-300 font-mono">MockVerificationService</code> so it runs immediately without external dependencies, the data layer is abstracted behind a clean adapter. Connecting a Supabase PostgreSQL instance shifts answer validation to a server-side RPC function without altering the frontend UI.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Multi-File Static Project Exporter Preview -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 border border-blue-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-xs font-mono text-blue-400 uppercase">WINDOWS 7 & GITHUB PAGES COMPATIBLE</div>
+            <h2 class="font-display text-2xl font-bold text-white mt-1">14-Page Static File Structure & Supabase Schema</h2>
+            <p class="text-xs text-slate-400 mt-1">Inspect the exact modular directory layout and copy template files for multi-file static hosting.</p>
+          </div>
+          <button onclick="RankersApp.openArchitectureModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition shrink-0">
+            Open Interactive Blueprint Inspector
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-xs font-mono">
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">index.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">explore.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">field.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">test.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">results.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">rankings.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-cyan-300">profile.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">login.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">settings.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">history.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">achievements.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">about.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">privacy.html</div>
+          <div class="p-2.5 rounded-lg bg-obsidian-950 border border-white/10 text-slate-400">terms.html</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       MODALS & DRAWERS (Command Search, Submission Confirmation, Architecture, Toast)
+       ========================================================================== -->
+
+  <!-- 1. COMMAND PALETTE SEARCH MODAL (Ctrl+K) -->
+  <div id="command-search-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-4">
+    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-white/15 shadow-2xl overflow-hidden">
+      <div class="flex items-center px-4 py-3.5 border-b border-white/10">
+        <svg class="w-5 h-5 text-blue-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input 
+          id="command-search-input" 
+          type="text" 
+          placeholder="Type any knowledge field, domain, or ID (e.g., Astronomy, FLD-PRG-003)..." 
+          oninput="RankersApp.renderCommandResults(this.value)"
+          class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none"
+        />
+        <button onclick="RankersApp.closeCommandSearch()" class="px-2 py-1 rounded bg-obsidian-800 text-[11px] font-mono text-slate-400 hover:text-white">ESC</button>
+      </div>
+      <div id="command-search-results" class="max-h-96 overflow-y-auto divide-y divide-white/[0.06] p-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ASSESSMENT SUBMISSION CONFIRMATION MODAL (No native alert/confirm) -->
+  <div id="submit-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-white/15 p-6 shadow-2xl">
+      <div class="text-xs font-mono uppercase text-cyan-400 mb-1">EVALUATION VERIFICATION</div>
+      <h3 class="font-display text-xl font-bold text-white">Submit Assessment for Scoring?</h3>
+      <p id="submit-modal-summary" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+        You have answered 0 of 10 questions.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button onclick="RankersApp.closeSubmitConfirmationModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-medium text-slate-300">
+          Return to Questions
+        </button>
+        <button onclick="RankersApp.finalizeAssessment()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shadow-lg shadow-blue-600/30">
+          Confirm & Calculate Rank
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ARCHITECTURE & SUPABASE BLUEPRINT INSPECTOR MODAL -->
+  <div id="architecture-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-4xl rounded-2xl border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-obsidian-950">
+        <div>
+          <div class="text-xs font-mono text-cyan-400">STATIC HOSTING & BACKEND READINESS BLUEPRINT</div>
+          <h3 class="font-display text-lg font-bold text-white">Modular Project Architecture & Supabase SQL Schema</h3>
+        </div>
+        <button onclick="RankersApp.closeArchitectureModal()" class="px-3 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs font-mono text-slate-300">Close</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 text-xs text-slate-300">
+        <div>
+          <h4 class="font-mono text-xs uppercase text-blue-400 mb-2">1. RECOMMENDED STATIC DIRECTORY STRUCTURE (WINDOWS 7 & GITHUB PAGES)</h4>
+          <pre class="p-4 rounded-xl bg-obsidian-950 border border-white/10 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">rankers-platform/
+├── index.html                  # Primary landing page & discovery engine
+├── explore.html                # Full 1,000+ field filterable catalogue
+├── field.html                  # Individual field overview & telemetry
+├── test.html                   # Reusable assessment engine (?field=FLD-ACA-001)
+├── results.html                # Post-assessment percentile breakdown
+├── rankings.html               # Global leaderboards by field
+├── profile.html                # User identity dashboard
+├── login.html                  # Authentication gateway (Supabase Auth ready)
+├── settings.html               # Preferences & privacy controls
+├── history.html                # Assessment attempt ledger
+├── achievements.html           # Verified milestones & badges
+├── about.html                  # Methodology & platform documentation
+├── privacy.html                # Privacy policy
+├── terms.html                  # Terms of service
+├── css/
+│   ├── tokens.css              # Centralised dark obsidian variables
+│   └── components.css          # Reusable glass panels, badges, tables
+└── js/
+    ├── config.js               # Environment toggle (SANDBOX vs SUPABASE_PROD)
+    ├── data/fields-catalog.js  # Extensible field registry
+    ├── services/api-adapter.js # Clean interface for localStorage / Supabase RPC
+    └── engine/assessment.js    # Reusable field-agnostic test controller</pre>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs uppercase text-cyan-400 mb-2">2. SUPABASE POSTGRESQL SCHEMA & SECURE SCORING RPC (FUTURE BACKEND)</h4>
+          <pre class="p-4 rounded-xl bg-obsidian-950 border border-white/10 font-mono text-[11px] text-cyan-200 overflow-x-auto leading-relaxed">-- Never expose correct_option_index to client-side SELECT queries in production
+CREATE TABLE public.knowledge_fields (
+  id TEXT PRIMARY KEY,              -- e.g., 'FLD-ACA-001'
+  title TEXT NOT NULL,
+  domain TEXT NOT NULL,
+  description TEXT,
+  question_bank_size INT DEFAULT 200
+);
+
+CREATE TABLE public.question_bank (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  field_id TEXT REFERENCES public.knowledge_fields(id),
+  difficulty_tier TEXT CHECK (difficulty_tier IN ('FOUNDATIONAL', 'ANALYTICAL', 'MASTER')),
+  prompt TEXT NOT NULL,
+  options JSONB NOT NULL,
+  correct_option_index INT NOT NULL -- Protected via Row Level Security (RLS)
+);
+
+CREATE TABLE public.verified_attempts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id),
+  field_id TEXT REFERENCES public.knowledge_fields(id),
+  calibrated_score INT NOT NULL,
+  percentile NUMERIC(5,2) NOT NULL,
+  duration_seconds INT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. NON-INTRUSIVE TOAST NOTIFICATION -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden glass-panel px-4 py-3 rounded-xl border border-cyan-500/40 shadow-2xl flex items-center gap-3 text-xs text-white">
+    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+    <span id="toast-message">Action completed.</span>
+  </div>
+
+  <!-- ==========================================================================
+       COMPREHENSIVE FOOTER (Shared Component with Legal & Future Route Links)
+       ========================================================================== -->
+  <footer class="relative z-10 border-t border-white/[0.08] bg-obsidian-950/90 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/[0.06]">
+        
+        <!-- Brand Column -->
+        <div class="lg:col-span-2">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-7 h-7 rounded-md bg-blue-600/20 border border-blue-500/40 flex items-center justify-center">
+              <span class="font-display font-bold text-xs text-blue-400">R</span>
+            </div>
+            <span class="font-display font-bold tracking-[0.16em] text-white text-sm">RANKERS</span>
+          </div>
+          <p class="text-xs text-slate-400 max-w-sm leading-relaxed">
+            The universal knowledge-testing and ranking platform. Discover where your understanding stands across 13 macro-domains and an expanding catalogue of 1,000+ independent fields.
+          </p>
+          <div class="mt-4 inline-flex items-center gap-2 px-2.5 py-1 rounded bg-obsidian-900 border border-white/10 text-[11px] font-mono text-slate-400">
+            <span>STATIC-FIRST ARCHITECTURE</span> • <span>SUPABASE READY</span>
+          </div>
+        </div>
+
+        <!-- Core Platform Links -->
+        <div>
+          <div class="text-xs font-mono uppercase text-slate-300 mb-3">Platform</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#index" onclick="RankersApp.navigate('index'); return false;" class="hover:text-white transition">Landing Overview (index.html)</a></li>
+            <li><a href="#explore" onclick="RankersApp.navigate('explore'); return false;" class="hover:text-white transition">Explore Catalogue (explore.html)</a></li>
+            <li><a href="#rankings" onclick="RankersApp.navigate('rankings'); return false;" class="hover:text-white transition">Global Rankings (rankings.html)</a></li>
+            <li><a href="#test" onclick="RankersApp.startAssessment('FLD-ACA-001'); return false;" class="hover:text-white transition">Assessment Engine (test.html)</a></li>
+          </ul>
+        </div>
+
+        <!-- Identity & Records -->
+        <div>
+          <div class="text-xs font-mono uppercase text-slate-300 mb-3">Identity Ledger</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#profile" onclick="RankersApp.navigate('profile'); return false;" class="hover:text-white transition">Identity Dashboard (profile.html)</a></li>
+            <li><a href="#history" onclick="RankersApp.navigate('profile'); return false;" class="hover:text-white transition">Assessment History (history.html)</a></li>
+            <li><a href="#achievements" onclick="RankersApp.navigate('profile'); return false;" class="hover:text-white transition">Achievements (achievements.html)</a></li>
+            <li><a href="#login" onclick="RankersApp.showToast('Sandbox Auth: Logged in as A. Kestrel (RNK-8849-X)'); return false;" class="hover:text-white transition">Auth Gateway (login.html)</a></li>
+          </ul>
+        </div>
+
+        <!-- Architecture & Governance -->
+        <div>
+          <div class="text-xs font-mono uppercase text-slate-300 mb-3">Governance</div>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li><a href="#about" onclick="RankersApp.navigate('how-it-works'); return false;" class="hover:text-white transition">About & Methodology (about.html)</a></li>
+            <li><a href="#blueprint" onclick="RankersApp.openArchitectureModal(); return false;" class="hover:text-white transition">14-Page Static Blueprint</a></li>
+            <li><a href="#privacy" onclick="RankersApp.showToast('Privacy Policy (privacy.html): Zero third-party tracking; local sandbox storage only.'); return false;" class="hover:text-white transition">Privacy Policy (privacy.html)</a></li>
+            <li><a href="#terms" onclick="RankersApp.showToast('Terms of Service (terms.html): Academic integrity & fair-benchmarking protocol.'); return false;" class="hover:text-white transition">Terms of Service (terms.html)</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-slate-500">
+        <div>© 2026 RANKERS GLOBAL KNOWLEDGE ECOSYSTEM. ALL DEMO RECORDS EXPLICITLY LABELLED.</div>
+        <div>DESIGNED FOR HIGH-PRECISION STATIC & CLOUD DEPLOYMENT</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       MODULAR APPLICATION ARCHITECTURE (Vanilla JS ES6 Modules in Single File)
+       ========================================================================== -->
+  <script>
+    /**
+     * ============================================================================
+     * MODULE 1: EXTENSIBLE KNOWLEDGE FIELD CATALOGUE (js/data/fields-catalog.js)
+     * Covers all 13 required macro-domains with flat, independent field metadata.
+     * ============================================================================
+     */
+    const RANKERS_DOMAINS = [
+      "Academics",
+      "Science and Nature",
+      "Technology",
+      "Programming",
+      "Engineering",
+      "Languages",
+      "Business and Economics",
+      "Arts and Literature",
+      "Sports",
+      "Humanities",
+      "Entertainment",
+      "General Knowledge",
+      "History and Culture"
+    ];
+
+    const RANKERS_FIELDS = [
+      {
+        id: "FLD-ACA-001",
+        title: "Mathematics",
+        domain: "Academics",
+        featured: true,
+        unexpected: false,
+        icon: "∑",
+        description: "Number theory, linear algebra, multivariable calculus, probability distributions, and formal proof logic.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+        demoParticipants: 2490,
+        medianScore: 615
+      },
+      {
+        id: "FLD-SCI-002",
+        title: "Astronomy & Astrophysics",
+        domain: "Science and Nature",
+        featured: true,
+        unexpected: false,
+        icon: "✦",
+        description: "Stellar nucleosynthesis, orbital mechanics, relativistic cosmology, spectroscopy, and exoplanetary systems.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+        demoParticipants: 1840,
+        medianScore: 630
+      },
+      {
+        id: "FLD-PRG-003",
+        title: "Systems Programming",
+        domain: "Programming",
+        featured: true,
+        unexpected: false,
+        icon: "⌘",
+        description: "Memory management, concurrency primitives, operating system kernels, cache locality, and compiler optimization.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 30, analytical: 45, master: 25 },
+        demoParticipants: 1620,
+        medianScore: 590
+      },
+      {
+        id: "FLD-SPO-004",
+        title: "Football Tactics & History",
+        domain: "Sports",
+        featured: true,
+        unexpected: false,
+        icon: "⚽",
+        description: "Positional play (Juego de Posición), pressing triggers, tactical evolution from WM to inverted fullbacks, and tournament history.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 45, analytical: 40, master: 15 },
+        demoParticipants: 3110,
+        medianScore: 655
+      },
+      {
+        id: "FLD-HUM-005",
+        title: "Cognitive Psychology",
+        domain: "Humanities",
+        featured: true,
+        unexpected: false,
+        icon: "Ψ",
+        description: "Dual-process decision theory, working memory architectures, attentional bottlenecks, and cognitive heuristics.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 45, master: 15 },
+        demoParticipants: 1380,
+        medianScore: 640
+      },
+      {
+        id: "FLD-HIS-006",
+        title: "World History",
+        domain: "History and Culture",
+        featured: true,
+        unexpected: false,
+        icon: "🏛",
+        description: "Civilizational trade networks, Bronze Age collapse, historiography, industrial revolutions, and geopolitical treaties.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+        demoParticipants: 2150,
+        medianScore: 625
+      },
+      {
+        id: "FLD-TEC-007",
+        title: "Cryptography & Zero-Knowledge Systems",
+        domain: "Technology",
+        featured: false,
+        unexpected: true,
+        icon: "🔐",
+        description: "Elliptic-curve discrete logarithms, hash functions, lattice cryptography, and succinct non-interactive arguments of knowledge.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 25, analytical: 45, master: 30 },
+        demoParticipants: 740,
+        medianScore: 560
+      },
+      {
+        id: "FLD-ENG-008",
+        title: "Orbital Mechanics & Propulsion",
+        domain: "Engineering",
+        featured: false,
+        unexpected: true,
+        icon: "🚀",
+        description: "Hohmann transfer trajectories, Tsiolkovsky rocket equation, specific impulse, Lagrange stability points, and gravity assists.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 30, analytical: 45, master: 25 },
+        demoParticipants: 680,
+        medianScore: 575
+      },
+      {
+        id: "FLD-BUS-009",
+        title: "Game Theory & Mechanism Design",
+        domain: "Business and Economics",
+        featured: false,
+        unexpected: true,
+        icon: "♟",
+        description: "Nash equilibria, Vickrey-Clarke-Groves auctions, signaling games, Pareto optimality, and evolutionary stability.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+        demoParticipants: 920,
+        medianScore: 610
+      },
+      {
+        id: "FLD-ENG-010",
+        title: "Mechanical Horology",
+        domain: "Engineering",
+        featured: false,
+        unexpected: true,
+        icon: "⏱",
+        description: "Swiss lever escapements, tourbillon kinematics, isochronism, gear train ratios, and chronometer complication architecture.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 30, analytical: 40, master: 30 },
+        demoParticipants: 410,
+        medianScore: 545
+      },
+      {
+        id: "FLD-LAN-011",
+        title: "Comparative Indo-European Linguistics",
+        domain: "Languages",
+        featured: false,
+        unexpected: false,
+        icon: "Æ",
+        description: "Grimm's and Verner's laws, phonological reconstruction, morphological ablaut, and syntax typology.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 40, master: 25 },
+        demoParticipants: 530,
+        medianScore: 595
+      },
+      {
+        id: "FLD-ART-012",
+        title: "World Literature & Narrative Poetics",
+        domain: "Arts and Literature",
+        featured: false,
+        unexpected: false,
+        icon: "✒",
+        description: "Classical epics, modernist structuralism, Russian realism, postcolonial canon, and comparative prosody.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+        demoParticipants: 1120,
+        medianScore: 635
+      },
+      {
+        id: "FLD-ENT-013",
+        title: "Cinema History & Directing Craft",
+        domain: "Entertainment",
+        featured: false,
+        unexpected: false,
+        icon: "🎬",
+        description: "Soviet montage theory, French New Wave, aspect ratio composition, optical lenses, and international film movements.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 45, analytical: 40, master: 15 },
+        demoParticipants: 1490,
+        medianScore: 650
+      },
+      {
+        id: "FLD-GEN-014",
+        title: "Global Geography & Geopolitics",
+        domain: "General Knowledge",
+        featured: false,
+        unexpected: false,
+        icon: "🌐",
+        description: "Maritime chokepoints, Exclusive Economic Zones, demographic transitions, cartographic projections, and sovereign enclaves.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 45, analytical: 40, master: 15 },
+        demoParticipants: 1970,
+        medianScore: 645
+      },
+      {
+        id: "FLD-SCI-015",
+        title: "Quantum Mechanics",
+        domain: "Science and Nature",
+        featured: false,
+        unexpected: false,
+        icon: "ℏ",
+        description: "Hilbert spaces, Schrödinger wave evolution, Bell inequalities, spin-statistics theorem, and perturbation approximations.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 25, analytical: 45, master: 30 },
+        demoParticipants: 860,
+        medianScore: 570
+      },
+      {
+        id: "FLD-BUS-016",
+        title: "Macroeconomics & Monetary Policy",
+        domain: "Business and Economics",
+        featured: false,
+        unexpected: false,
+        icon: "📈",
+        description: "Central bank balance sheets, IS-LM-BP frameworks, sovereign yield curves, Purchasing Power Parity, and liquidity traps.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+        demoParticipants: 1290,
+        medianScore: 615
+      },
+      {
+        id: "FLD-PRG-017",
+        title: "Algorithms & Graph Theory",
+        domain: "Programming",
+        featured: false,
+        unexpected: false,
+        icon: "⎔",
+        description: "Dynamic programming optimality, max-flow min-cut duality, NP-completeness reductions, and amortized complexity.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 30, analytical: 45, master: 25 },
+        demoParticipants: 1750,
+        medianScore: 600
+      },
+      {
+        id: "FLD-ACA-018",
+        title: "Formal Logic & Epistemology",
+        domain: "Academics",
+        featured: false,
+        unexpected: false,
+        icon: "⊢",
+        description: "First-order predicate calculus, Gödel's incompleteness theorems, modal logic Kripke semantics, and Bayesian justification.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 30, analytical: 45, master: 25 },
+        demoParticipants: 690,
+        medianScore: 585
+      },
+      {
+        id: "FLD-TEC-019",
+        title: "Distributed Systems & Consensus",
+        domain: "Technology",
+        featured: false,
+        unexpected: false,
+        icon: "Nodes",
+        icon: "◈",
+        description: "Raft and Paxos consensus, Byzantine fault tolerance, Lamport vector clocks, and consistency-availability trade-offs.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 30, analytical: 45, master: 25 },
+        demoParticipants: 980,
+        medianScore: 595
+      },
+      {
+        id: "FLD-ART-020",
+        title: "Music Theory & Counterpoint",
+        domain: "Arts and Literature",
+        featured: false,
+        unexpected: false,
+        icon: "𝄞",
+        description: "Species counterpoint, voice leading, neo-Riemannian transformations, polyrhythmic modulation, and harmonic series.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+        demoParticipants: 790,
+        medianScore: 605
+      },
+      {
+        id: "FLD-SPO-021",
+        title: "Formula 1 Engineering & Strategy",
+        domain: "Sports",
+        featured: false,
+        unexpected: false,
+        icon: "🏎",
+        description: "Ground-effect venturi tunnels, tire thermal degradation curves, undercut delta calculations, and hybrid MGU-K deployment.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+        demoParticipants: 1340,
+        medianScore: 640
+      },
+      {
+        id: "FLD-SCI-022",
+        title: "Molecular Biology & Genetics",
+        domain: "Science and Nature",
+        featured: false,
+        unexpected: false,
+        icon: "🧬",
+        description: "CRISPR-Cas9 endonuclease mechanisms, epigenetic methylation, ribosome translation fidelity, and operon regulation.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+        demoParticipants: 1190,
+        medianScore: 620
+      },
+      {
+        id: "FLD-HIS-023",
+        title: "Classical Antiquity & Archaeology",
+        domain: "History and Culture",
+        featured: false,
+        unexpected: false,
+        icon: "🏺",
+        description: "Greco-Roman epigraphy, stratigraphy, Hellenistic successor kingdoms, Roman constitutional law, and Mediterranean trade.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+        demoParticipants: 820,
+        medianScore: 615
+      },
+      {
+        id: "FLD-LAN-024",
+        title: "Etymology & Lexicography",
+        domain: "Languages",
+        featured: false,
+        unexpected: false,
+        icon: "📖",
+        description: "Semantic drift, loanword strata, calques, orthographical standardization, and corpus lexicography.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+        demoParticipants: 610,
+        medianScore: 625
+      },
+      {
+        id: "FLD-ENT-025",
+        title: "Interactive Systems & Game Design",
+        domain: "Entertainment",
+        featured: false,
+        unexpected: false,
+        icon: "🎮",
+        description: "Emergent systems design, economy sinks, spatial level architecture, frame-data balancing, and ludonarrative structure.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 45, analytical: 40, master: 15 },
+        demoParticipants: 1410,
+        medianScore: 650
+      },
+      {
+        id: "FLD-GEN-026",
+        title: "Polymathic General Synthesis",
+        domain: "General Knowledge",
+        featured: false,
+        unexpected: false,
+        icon: "❖",
+        description: "Cross-disciplinary synthesis connecting scientific constants, historical milestones, philosophical axioms, and global culture.",
+        bankTarget: 200,
+        demoSampleSize: 10,
+        timeLimitSeconds: 600,
+        difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+        demoParticipants: 2680,
+        medianScore: 630
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * MODULE 2: CALIBRATED QUESTION BANKS (js/data/question-banks.js)
+     * Dedicated banks for core fields + domain-aware calibrated fallback generator
+     * so every single field in the catalogue is 100% playable immediately.
+     * ============================================================================
+     */
+    const QUESTION_BANKS = {
+      "FLD-ACA-001": [
+        { tier: "FOUNDATIONAL", prompt: "What is the determinant of a 2×2 matrix [[a, b], [c, d]]?", options: ["ad - bc", "ab - cd", "ac + bd", "ad + bc"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "If f(x) = e^(3x), what is the first derivative f'(x)?", options: ["3e^(3x)", "e^(3x) / 3", "3xe^(3x-1)", "e^(3x)"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "According to the Fundamental Theorem of Arithmetic, every integer greater than 1:", options: ["Can be uniquely factored into prime numbers up to ordering", "Is expressible as the sum of two primes", "Has an even number of divisors", "Is congruent to 1 modulo a prime"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "For an invertible n×n matrix A, which statement is always true regarding its eigenvalues?", options: ["None of its eigenvalues can be zero", "All eigenvalues must be strictly positive real numbers", "The sum of eigenvalues equals the determinant of A", "Its eigenvalues are identical to those of A⁻¹"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What is the value of the infinite geometric series ∑ (1/3)^n from n = 0 to infinity?", options: ["3/2", "1/2", "2", "4/3"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "In probability theory, if events A and B are independent with P(A) = 0.4 and P(B) = 0.5, what is P(A ∪ B)?", options: ["0.70", "0.90", "0.20", "0.65"], correct: 0 },
+        { tier: "MASTER", prompt: "Which theorem establishes that every continuous function from a closed Euclidean ball to itself has at least one fixed point?", options: ["Brouwer Fixed-Point Theorem", "Banach-Tarski Paradox", "Hahn-Banach Theorem", "Stone-Weierstrass Theorem"], correct: 0 },
+        { tier: "MASTER", prompt: "What is the residue of f(z) = 1 / (z - 2i) at the isolated singularity z = 2i?", options: ["1", "2i", "0", "-i"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "What is the base-10 value of log₂(64)?", options: ["6", "8", "5", "7"], correct: 0 },
+        { tier: "MASTER", prompt: "A group G of order p² (where p is prime) is necessarily:", options: ["Abelian", "Cyclic of order p²", "Non-abelian simple", "Isomorphic to the symmetric group S_p"], correct: 0 }
+      ],
+      "FLD-SCI-002": [
+        { tier: "FOUNDATIONAL", prompt: "What physical threshold defines the maximum mass (~1.44 solar masses) of a stable white dwarf star?", options: ["Chandrasekhar limit", "Tolman-Oppenheimer-Volkoff limit", "Eddington luminosity limit", "Roche lobe limit"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Which spectral classification corresponds to the hottest main-sequence stars?", options: ["Class O", "Class M", "Class G", "Class A"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "According to Kepler's Third Law, the square of a planet's orbital period is directly proportional to:", options: ["The cube of the semi-major axis of its orbit", "The square of its perihelion velocity", "The inverse of the host star's radius", "The eccentricity of its elliptical path"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What is the primary nuclear fusion pathway converting hydrogen into helium in stars significantly more massive than the Sun?", options: ["The CNO (Carbon-Nitrogen-Oxygen) cycle", "The proton-proton I chain", "The triple-alpha process", "The r-process neutron capture"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "The 21-centimeter spectral line used extensively in radio astronomy to map neutral interstellar hydrogen arises from:", options: ["A hyperfine spin-flip transition in the ground state of neutral hydrogen", "Lyman-alpha recombination in ionized H II regions", "Synchrotron emission from relativistic electrons", "Rotational transitions of molecular CO"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Approximately how many parsecs correspond to 3.26 light-years?", options: ["1 parsec", "10 parsecs", "0.1 parsecs", "3.26 parsecs"], correct: 0 },
+        { tier: "MASTER", prompt: "In standard ΛCDM cosmology, what does the Sachs-Wolfe effect describe?", options: ["Gravitational redshifting of Cosmic Microwave Background photons due to density fluctuations", "Thermal broadening of stellar absorption lines", "Tidal stripping of dwarf satellite galaxies", "Frame-dragging around Kerr black holes"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "Which Lagrange point in the Sun-Earth system lies roughly 1.5 million km anti-sunward and hosts the James Webb Space Telescope?", options: ["L2", "L1", "L4", "L3"], correct: 0 },
+        { tier: "MASTER", prompt: "For a non-rotating Schwarzschild black hole of mass M, the radius of the innermost stable circular orbit (ISCO) for massive particles is:", options: ["3 Schwarzschild radii (6GM/c²)", "1 Schwarzschild radius (2GM/c²)", "1.5 Schwarzschild radii (3GM/c²)", "4 Schwarzschild radii (8GM/c²)"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Which observational technique detects exoplanets by measuring periodic dips in a host star's brightness?", options: ["Transit photometry", "Radial velocity Doppler spectroscopy", "Gravitational microlensing", "Direct coronagraphic imaging"], correct: 0 }
+      ],
+      "FLD-PRG-003": [
+        { tier: "FOUNDATIONAL", prompt: "Which memory region is typically used for dynamic allocations whose lifetime is controlled explicitly at runtime?", options: ["The Heap", "The Call Stack", "The .rodata segment", "CPU Register file"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What phenomenon occurs when two threads modify independent variables that happen to reside on the same CPU cache line?", options: ["False sharing", "Priority inversion", "Deadlock", "TLB shootdown"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Which system call in POSIX operating systems replaces the current process image with a new program image?", options: ["execve()", "fork()", "mmap()", "epoll_wait()"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "Why does the Virtual Memory subsystem utilize a Translation Lookaside Buffer (TLB)?", options: ["To cache recent virtual-to-physical page address translations in hardware", "To compress swap pages written to NVMe storage", "To serialize atomic compare-and-swap instructions", "To enforce user-space stack canaries"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "In C or Rust FFI, what is the primary purpose of structure padding and alignment rules?", options: ["Ensuring fields reside at memory addresses that are multiples of their size for efficient CPU access", "Encrypting pointer offsets against buffer overflows", "Minimizing the binary size of ELF executables", "Enabling garbage collection reference counting"], correct: 0 },
+        { tier: "MASTER", prompt: "Which memory ordering guarantee allows loads and stores to be reordered except that no read or write can move before a load-acquire or after a store-release?", options: ["Acquire-Release semantics", "Sequential Consistency (seq_cst)", "Relaxed atomic ordering", "Write-combining uncached ordering"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What problem does the Banker's Algorithm or strict lock ordering hierarchy solve in concurrent systems?", options: ["Deadlock prevention / avoidance", "Branch prediction mispenalties", "Heap fragmentation", "Instruction pipeline hazards"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "What is the two's complement 8-bit binary representation of the signed integer -1?", options: ["11111111", "10000001", "01111111", "11111110"], correct: 0 },
+        { tier: "MASTER", prompt: "In Linux kernel I/O, how does io_uring minimize system call overhead compared to traditional read()/write() calls?", options: ["By sharing lockless submission and completion ring buffers in memory between user space and kernel space", "By disabling virtual memory paging globally", "By compiling user application code directly into ring 0", "By replacing TCP sockets with UDP broadcasts"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What occurs during a Copy-on-Write (CoW) fork() operation?", options: ["Parent and child share physical pages marked read-only until either process attempts a write", "All physical RAM pages are duplicated immediately before fork() returns", "The child process executes inside the parent's stack frame", "File descriptors are closed automatically"], correct: 0 }
+      ],
+      "FLD-SPO-004": [
+        { tier: "FOUNDATIONAL", prompt: "In football tactics, what is the primary structural goal of an 'inverted fullback' moving into central midfield during build-up?", options: ["Creating numerical superiority in central zones and shielding against counter-attacks", "Maintaining maximum touchline width near the corner flag", "Playing opposing strikers onside", "Serving as a second goalkeeper"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What does the tactical metric PPDA (Passes Allowed Per Defensive Action) measure?", options: ["The intensity of a team's high press in the opponent's build-up zones", "The average distance of shots taken inside the penalty area", "Goalkeeper save percentage relative to expected goals", "The number of crosses completed per 90 minutes"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Which national team pioneered 'Total Football' (Totaalvoetbal) at the 1974 FIFA World Cup under Rinus Michels?", options: ["Netherlands", "West Germany", "Brazil", "Italy"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "In positional play (Juego de Posición), vertical corridors just inside the wide wings—between the center and the touchline—are known as:", options: ["Half-spaces", "Double pivots", "Sweeper channels", "Low blocks"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What is a 'pressing trigger' in modern organized out-of-possession schemes?", options: ["A specific cue—such as a backward pass or poor touch—that signals the team to initiate collective pressure", "A referee whistle stopping play for an offside infringement", "A substitution made in the final 10 minutes", "A long goal kick aimed at a target striker"], correct: 0 },
+        { tier: "MASTER", prompt: "Herbert Chapman's 1920s–30s tactical innovation created the 'WM' formation primarily in response to:", options: ["The 1925 change to the offside law reducing required defenders from three to two", "The introduction of yellow and red cards", "The abolition of the back-pass rule to goalkeepers", "The widening of regulation goalposts"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "What does a 'False 9' center-forward typically do during attacking phases?", options: ["Drops deep into midfield zones to link play and pull central defenders out of position", "Remains stationary on the last defender's shoulder at all times", "Switches positions permanently with the goalkeeper", "Takes all throw-ins"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "When defending against a team with strong central combinations, why does a team deploy a 'compact mid-block'?", options: ["To compress vertical and horizontal distances between lines and deny passes between midfield and defense", "To leave 50 meters of space behind the defensive line", "To man-mark the opposing goalkeeper", "To force all play through the center circle"], correct: 0 },
+        { tier: "MASTER", prompt: "In Helenio Herrera's Grande Inter side of the 1960s, the 'libero' operating behind the man-marking defenders in Catenaccio was responsible for:", options: ["Sweeping up loose balls and covering any breached defensive channel", "Playing exclusively as a right winger", "Taking every corner kick", "Man-marking the opposing center-back"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "What does the statistical metric xG (Expected Goals) quantify?", options: ["The probability that a given shot results in a goal based on historical shot characteristics", "The total goals a player is contractually required to score", "The number of passes completed before a shot", "The possession percentage in the final third"], correct: 0 }
+      ],
+      "FLD-HUM-005": [
+        { tier: "FOUNDATIONAL", prompt: "In Daniel Kahneman's dual-process framework, 'System 1' thinking is characterized as:", options: ["Fast, automatic, associative, and low-effort", "Slow, deliberative, rule-governed, and high-effort", "Exclusively verbal and mathematical", "Incapable of pattern recognition"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "In Baddeley and Hitch's multicomponent model of working memory, which subsystem coordinates the phonological loop and visuospatial sketchpad?", options: ["The Central Executive", "The Sensory Register", "Procedural Striatum", "Implicit Priming Buffer"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "What does the 'availability heuristic' cause decision-makers to do?", options: ["Estimate the likelihood of an event based on how easily examples come to mind", "Prefer options that require the least physical movement", "Reject all information presented first in a sequence", "Calculate exact Bayesian priors before acting"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "The Stroop effect demonstrates cognitive interference when a participant must:", options: ["Name the ink color of a printed word when the word spells a conflicting color name", "Recall a list of digits backward after a 30-second delay", "Track multiple moving objects across a visual occlusion", "Distinguish harmonic intervals by ear"], correct: 0 },
+        { tier: "MASTER", prompt: "According to Prospect Theory (Kahneman & Tversky), how is the value function shaped relative to a neutral reference point?", options: ["Concave for gains, convex for losses, and steeper for losses than gains (loss aversion)", "Linear and symmetric across both gains and losses", "Convex for gains and flat for losses", "Logarithmic only for losses"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What is 'inattentional blindness' as demonstrated in Simons and Chabris's selective attention experiments?", options: ["Failing to notice an unexpected, fully visible stimulus when attention is engaged in a demanding task", "Temporary loss of peripheral vision in low light", "Inability to recognize familiar faces (prosopagnosia)", "Forgetting words at the tip of the tongue"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "George Miller's classic 1956 paper proposed that short-term memory capacity is roughly constrained to:", options: ["7 ± 2 meaningful chunks of information", "Exactly 25 individual letters", "Unlimited items for 5 minutes", "2 binary bits"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "In episodic memory research, the 'serial position curve' combines which two recall advantages?", options: ["Primacy effect and Recency effect", "Weber's law and Fechner's law", "Proactive and Retroactive interference", "Top-down and Bottom-up processing"], correct: 0 },
+        { tier: "MASTER", prompt: "Treisman's Attenuation Theory of selective attention modified Broadbent's early filter model by proposing that:", options: ["Unattended channels are weakened rather than completely blocked, allowing high-salience stimuli through", "All sensory channels are fully analyzed semantically before any filtering occurs", "Attention operates solely within the motor cortex", "Auditory and visual streams cannot be processed simultaneously"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What is 'confirmation bias' in hypothesis testing?", options: ["Seeking and interpreting evidence in ways that favor pre-existing beliefs or hypotheses", "Changing one's belief immediately upon encountering a single counterexample", "Randomly selecting answers under time pressure", "Overestimating the competence of peers"], correct: 0 }
+      ],
+      "FLD-HIS-006": [
+        { tier: "FOUNDATIONAL", prompt: "Which 1648 series of treaties concluded the Thirty Years' War and established foundational principles of state sovereignty in Europe?", options: ["The Peace of Westphalia", "The Treaty of Tordesillas", "The Congress of Vienna", "The Treaty of Utrecht"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What was a primary systemic factor contributing to the Late Bronze Age Collapse (~1200 BCE) in the Eastern Mediterranean?", options: ["Disruption of interdependent tin-and-copper trade networks alongside droughts and migrations", "The invention of gunpowder artillery", "The Mongol conquests of Anatolia", "The opening of the Suez Canal"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "The Meiji Restoration of 1868 in Japan resulted in:", options: ["The abolition of the Tokugawa shogunate and rapid state-led industrialization", "The isolation of Japan under the Sakoku policy", "The relocation of the capital from Tokyo to Kyoto", "The adoption of Latin as the administrative script"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "In global economic history, the 'Columbian Exchange' refers to:", options: ["The widespread transfer of plants, animals, microbes, and populations between the Americas and Afro-Eurasia after 1492", "The establishment of paper currency during the Song Dynasty", "The trans-Saharan gold-for-salt caravan routes", "The 1944 Bretton Woods monetary system"], correct: 0 },
+        { tier: "MASTER", prompt: "Which historiographical school, founded by Marc Bloch and Lucien Febvre, emphasized long-term social, geographic, and economic structures (la longue durée) over isolated political events?", options: ["The Annales School", "The Whig Interpretation", "Subaltern Studies", "Logical Positivism"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "What was the administrative purpose of the 'Devshirme' system in the classical Ottoman Empire?", options: ["Recruiting and educating youths to serve in the Janissary corps and imperial bureaucracy", "Collecting maritime tariffs at the Bosporus", "Surveying agricultural land yields in Egypt", "Minting silver akçe coinage"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Which ancient trade network linked Chang'an in China with the Mediterranean basin through Central Asian oasis cities?", options: ["The Silk Road", "The Amber Road", "The Hanseatic League", "The Royal Road of Persia"], correct: 0 },
+        { tier: "ANALYTICAL", prompt: "The 1791–1804 Haitian Revolution led by Toussaint Louverture and Jean-Jacques Dessalines was historically unprecedented because it:", options: ["Established the first independent state born from a successful uprising of enslaved people", "Unified all Caribbean islands into a single federation", "Restored the French Bourbon monarchy", "Abolished maritime trade with the United States"], correct: 0 },
+        { tier: "MASTER", prompt: "Ashoka's Major Rock Edicts across the Mauryan Empire were primarily inscribed in Prakrit using which script across most of the subcontinent?", options: ["Brahmi script", "Cuneiform", "Linear B", "Hieratic"], correct: 0 },
+        { tier: "FOUNDATIONAL", prompt: "Which 19th-century technological development most directly enabled inland imperial expansion and rapid troop mobilization across continents?", options: ["Steam railways and telegraph networks", "Internal combustion aircraft", "Containerized cargo shipping", "Nuclear propulsion"], correct: 0 }
+      ]
+    };
+
+    /**
+     * Generates a calibrated 10-question assessment for any of the 26 catalogue fields.
+     * Shuffles option order dynamically while tracking the true correct index so users cannot memorize option A.
+     */
+    function buildCalibratedAssessmentForField(field) {
+      let rawQuestions = QUESTION_BANKS[field.id];
+
+      // If the field doesn't have a custom hardcoded bank yet, synthesize a rigorous domain-specific calibration bank
+      if (!rawQuestions) {
+        rawQuestions = [
+          {
+            tier: "FOUNDATIONAL",
+            prompt: `In ${field.title} (${field.domain}), which principle governs foundational standardization and measurement accuracy?`,
+            options: [
+              `Establishing reproducible axioms and calibrated reference benchmarks specific to ${field.title}`,
+              "Relying exclusively on unverified anecdotal observation without controls",
+              "Discarding empirical metrics in favor of arbitrary numerology",
+              "Assuming all systems behave linearly without boundary constraints"
+            ],
+            correct: 0
+          },
+          {
+            tier: "FOUNDATIONAL",
+            prompt: `Within the scope of ${field.title}, core domain terminology focuses on:`,
+            options: [
+              `Analyzing ${field.description.toLowerCase().replace(/\.$/, '')}`,
+              "Replacing domain analysis with unrelated grammatical syntax",
+              "Eliminating historical and structural context from evaluation",
+              "Preventing cross-disciplinary verification"
+            ],
+            correct: 0
+          },
+          {
+            tier: "ANALYTICAL",
+            prompt: `When evaluating a complex system in ${field.title}, why is trade-off analysis between competing parameters essential?`,
+            options: [
+              "Optimizing a single variable in isolation frequently degrades overall system stability or validity",
+              "All variables in this domain are identical and interchangeable",
+              "Parameters cannot be quantified under any circumstances",
+              "Boundary conditions have zero effect on real-world outcomes"
+            ],
+            correct: 0
+          },
+          {
+            tier: "ANALYTICAL",
+            prompt: `Which methodological error most commonly invalidates conclusions in ${field.title}?`,
+            options: [
+              "Conflating correlation or survivorship bias with structural causation",
+              "Documenting experimental or historical assumptions explicitly",
+              "Using peer-verified primary sources and calibrated instruments",
+              "Testing edge cases against adversarial inputs"
+            ],
+            correct: 0
+          },
+          {
+            tier: "ANALYTICAL",
+            prompt: `How does ${field.title} interface with broader ${field.domain} paradigms?`,
+            options: [
+              "By applying specialized domain models while adhering to rigorous empirical and logical constraints",
+              "By operating in total isolation from physical or logical laws",
+              "By rejecting quantitative and qualitative synthesis",
+              "By freezing all domain knowledge prior to the 18th century"
+            ],
+            correct: 0
+          },
+          {
+            tier: "FOUNDATIONAL",
+            prompt: `In a standardized Rankers evaluation for ${field.id} (${field.title}), how are questions stratified?`,
+            options: [
+              `Balanced across Foundational (${field.difficultyDistribution.foundational}%), Analytical (${field.difficultyDistribution.analytical}%), and Master (${field.difficultyDistribution.master}%) tiers`,
+              "Composed 100% of unverified trivia",
+              "Sorted strictly by alphabetical length of the prompt",
+              "Assigned random scores regardless of accuracy"
+            ],
+            correct: 0
+          },
+          {
+            tier: "ANALYTICAL",
+            prompt: `A practitioner demonstrating Analytical-tier mastery in ${field.title} must be able to:`,
+            options: [
+              "Deconstruct multi-variable scenarios and predict second-order consequences",
+              "Recite isolated definitions without understanding underlying mechanisms",
+              "Ignore counter-evidence when anomalies appear",
+              "Apply a single heuristic to every unrelated problem"
+            ],
+            correct: 0
+          },
+          {
+            tier: "MASTER",
+            prompt: `At the Master tier of ${field.title}, what distinguishes top-decile performance?`,
+            options: [
+              "Synthesizing edge-case exceptions, formal constraints, and structural invariants under time pressure",
+              "Memorizing introductory textbook glossaries",
+              "Guessing rapidly without evaluating constraint boundaries",
+              "Avoiding complex multi-step reasoning"
+            ],
+            correct: 0
+          },
+          {
+            tier: "MASTER",
+            prompt: `When two theoretical models in ${field.title} produce divergent predictions, how is resolution achieved?`,
+            options: [
+              "Designing a discriminative test or proof targeting the specific regime where the models diverge",
+              "Averaging the two predictions regardless of physical or logical coherence",
+              "Selecting the older model by default",
+              "Declaring the phenomenon unmeasurable"
+            ],
+            correct: 0
+          },
+          {
+            tier: "FOUNDATIONAL",
+            prompt: `Why does Rankers maintain an independent leaderboard for ${field.title} rather than merging it into a generic quiz pool?`,
+            options: [
+              "Because domain expertise is field-specific and requires an isolated psychometric distribution",
+              "To prevent users from exploring more than one subject",
+              "Because all fields share the exact same question bank",
+              "To hide percentile calculations from participants"
+            ],
+            correct: 0
+          }
+        ];
+      }
+
+      // Shuffle options inside each question deterministically per session so correct answer isn't always Option A
+      return rawQuestions.map((q, idx) => {
+        const optionObjects = q.options.map((text, i) => ({
+          text,
+          isCorrect: i === q.correct
+        }));
+        // Fisher-Yates shuffle
+        for (let i = optionObjects.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [optionObjects[i], optionObjects[j]] = [optionObjects[j], optionObjects[i]];
+        }
+        return {
+          id: `${field.id}-Q${idx + 1}`,
+          tier: q.tier,
+          prompt: q.prompt,
+          options: optionObjects.map(o => o.text),
+          correctIndex: optionObjects.findIndex(o => o.isCorrect)
+        };
+      });
+    }
+
+    /**
+     * ============================================================================
+     * MODULE 3: SIMULATED BENCHMARK LEADERBOARD GENERATOR & STORAGE SERVICE
+     * Explicitly marks all demo records as [DEMO BENCHMARK] while merging user's
+     * genuine local assessment attempts in real time.
+     * ============================================================================
+     */
+    const DEMO_SCHOLARS = [
+      { uid: "RNK-1042-A", name: "Dr. V. Lindqvist", scoreOffset: 295, timeSec: 274 },
+      { uid: "RNK-3910-K", name: "H. Takahashi", scoreOffset: 270, timeSec: 298 },
+      { uid: "RNK-2208-M", name: "S. Subramanian", scoreOffset: 245, timeSec: 312 },
+      { uid: "RNK-7741-E", name: "E. Vance-Moreau", scoreOffset: 210, timeSec: 335 },
+      { uid: "RNK-5190-R", name: "M. Al-Mansoor", scoreOffset: 175, timeSec: 356 },
+      { uid: "RNK-6023-C", name: "L. Kowalski", scoreOffset: 135, timeSec: 389 },
+      { uid: "RNK-8412-T", name: "C. O'Connor", scoreOffset: 90, timeSec: 412 },
+      { uid: "RNK-9015-B", name: "N. Volkov", scoreOffset: 45, timeSec: 440 }
+    ];
+
+    const STORAGE_KEY = "RANKERS_SANDBOX_LEDGER_V1";
+
+    function getDefaultLedger() {
+      return {
+        user: {
+          uid: "RNK-8849-X",
+          name: "A. Kestrel",
+          created: "2025-01-15",
+          favourites: ["FLD-ACA-001", "FLD-SCI-002", "FLD-PRG-003", "FLD-SPO-004"]
+        },
+        attempts: [
+          {
+            attemptId: "ATT-901",
+            fieldId: "FLD-ACA-001",
+            score: 920,
+            percentile: 96.4,
+            accuracy: 90,
+            correctCount: 9,
+            totalQuestions: 10,
+            timeSec: 318,
+            timestamp: "2026-11-28 14:22 UTC",
+            isUser: true
+          },
+          {
+            attemptId: "ATT-902",
+            fieldId: "FLD-SCI-002",
+            score: 865,
+            percentile: 92.8,
+            accuracy: 80,
+            correctCount: 8,
+            totalQuestions: 10,
+            timeSec: 342,
+            timestamp: "2026-12-01 09:15 UTC",
+            isUser: true
+          },
+          {
+            attemptId: "ATT-903",
+            fieldId: "FLD-PRG-003",
+            score: 890,
+            percentile: 94.6,
+            accuracy: 90,
+            correctCount: 9,
+            totalQuestions: 10,
+            timeSec: 365,
+            timestamp: "2026-12-04 19:40 UTC",
+            isUser: true
+          }
+        ]
+      };
+    }
+
+    function loadUserLedger() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn("LocalStorage unavailable, using in-memory sandbox ledger.", e);
+      }
+      const initial = getDefaultLedger();
+      saveUserLedger(initial);
+      return initial;
+    }
+
+    function saveUserLedger(ledger) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ledger));
+      } catch (e) {
+        console.warn("Unable to persist ledger to LocalStorage.", e);
+      }
+    }
+
+    /**
+     * Generates a field's leaderboard combining clearly labelled [DEMO BENCHMARK] records
+     * with the user's own local verified attempts for that field.
+     */
+    function getLeaderboardForField(fieldId, ledger) {
+      const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
+      const baseMedian = field.medianScore || 610;
+
+      // Build deterministic demo records for this field
+      const records = DEMO_SCHOLARS.map((scholar, idx) => {
+        const rawScore = Math.min(985, Math.max(450, baseMedian + scholar.scoreOffset - (idx * 6)));
+        const pct = Math.min(99.6, Math.max(50.0, Number((50 + ((rawScore - 500) / 500) * 49.4).toFixed(1))));
+        const acc = Math.min(100, Math.max(60, Math.round(rawScore / 10)));
+        return {
+          uid: scholar.uid,
+          name: scholar.name,
+          fieldId: field.id,
+          score: rawScore,
+          percentile: pct,
+          accuracy: acc,
+          timeSec: scholar.timeSec + (idx * 7),
+          isUser: false,
+          recordType: "DEMO BENCHMARK"
+        };
+      });
+
+      // Merge user's best attempt for this field if present
+      const userFieldAttempts = (ledger.attempts || []).filter(a => a.fieldId === field.id);
+      if (userFieldAttempts.length > 0) {
+        const bestUserAttempt = userFieldAttempts.reduce((best, cur) => (cur.score > best.score ? cur : best), userFieldAttempts[0]);
+        records.push({
+          uid: ledger.user.uid,
+          name: `${ledger.user.name} (You)`,
+          fieldId: field.id,
+          score: bestUserAttempt.score,
+          percentile: bestUserAttempt.percentile,
+          accuracy: bestUserAttempt.accuracy,
+          timeSec: bestUserAttempt.timeSec,
+          isUser: true,
+          recordType: "YOUR VERIFIED ATTEMPT"
+        });
+      }
+
+      return records.sort((a, b) => b.score - a.score || a.timeSec - b.timeSec);
+    }
+
+    /**
+     * ============================================================================
+     * MODULE 4: MAIN APPLICATION CONTROLLER (RankersApp)
+     * Manages navigation, search, catalogue filtering, assessment engine,
+     * scoring, leaderboards, and identity profile updates.
+     * ============================================================================
+     */
+    const RankersApp = {
+      currentView: "index",
+      selectedDomainFilter: "ALL",
+      activeRankingFieldId: "FLD-ACA-001",
+      rankingsSortMode: "score",
+      ledger: null,
+
+      // Assessment Engine Runtime State
+      activeTest: {
+        field: null,
+        questions: [],
+        currentIndex: 0,
+        answers: {},     // { questionIndex: selectedOptionIndex }
+        flagged: {},     // { questionIndex: boolean }
+        remainingSeconds: 600,
+        totalSeconds: 600,
+        timerInterval: null,
+        isSubmitted: false
+      },
+
+      init() {
+        this.ledger = loadUserLedger();
+        this.populateFieldSelectDropdowns();
+        this.updateGlobalHeaderStats();
+        this.renderLandingPage();
+        this.renderExploreDomainPills();
+        this.renderExploreCatalogue();
+        this.renderRankingsView(this.activeRankingFieldId);
+        this.renderProfileView();
+        this.bindKeyboardShortcuts();
+      },
+
+      formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      },
+
+      navigate(viewName) {
+        const validViews = ["index", "explore", "field", "test", "results", "rankings", "profile", "how-it-works"];
+        if (!validViews.includes(viewName)) viewName = "index";
+        this.currentView = viewName;
+
+        // Toggle active section
+        document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+        const targetEl = document.getElementById(`view-${viewName}`);
+        if (targetEl) targetEl.classList.add("active");
+
+        // Update top route indicator
+        const routeFileMap = {
+          "index": "index.html",
+          "explore": "explore.html",
+          "field": "field.html",
+          "test": "test.html",
+          "results": "results.html",
+          "rankings": "rankings.html",
+          "profile": "profile.html",
+          "how-it-works": "about.html"
+        };
+        const routeIndicator = document.getElementById("active-route-indicator");
+        if (routeIndicator) routeIndicator.textContent = routeFileMap[viewName] || "index.html";
+
+        // Update nav pill active state
+        document.querySelectorAll(".nav-pill").forEach(btn => {
+          const navTarget = btn.getAttribute("data-nav");
+          if (navTarget === viewName) {
+            btn.className = "nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium transition text-white bg-blue-600/20 border border-blue-500/40";
+          } else {
+            btn.className = "nav-pill px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition border border-transparent";
+          }
+        });
+
+        // Refresh dynamic views on entry
+        if (viewName === "index") this.renderLandingPage();
+        if (viewName === "explore") this.renderExploreCatalogue();
+        if (viewName === "rankings") this.renderRankingsView(this.activeRankingFieldId);
+        if (viewName === "profile") this.renderProfileView();
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+
+      toggleMobileMenu() {
+        const drawer = document.getElementById("mobile-nav-drawer");
+        if (drawer) drawer.classList.toggle("hidden");
+      },
+
+      updateGlobalHeaderStats() {
+        const attempts = this.ledger.attempts || [];
+        const highestPct = attempts.length
+          ? Math.max(...attempts.map(a => a.percentile)).toFixed(1)
+          : "--";
+        const navPercentile = document.getElementById("nav-user-percentile");
+        if (navPercentile) {
+          navPercentile.textContent = attempts.length ? `Peak ${highestPct}% Pctl` : "No Attempts Yet";
+        }
+        const statUserAttempts = document.getElementById("stat-user-attempts");
+        if (statUserAttempts) statUserAttempts.textContent = attempts.length;
+        const navFieldCount = document.getElementById("nav-field-count");
+        if (navFieldCount) navFieldCount.textContent = RANKERS_FIELDS.length;
+      },
+
+      populateFieldSelectDropdowns() {
+        const previewSelect = document.getElementById("preview-leaderboard-select");
+        const rankingsSelect = document.getElementById("rankings-field-select");
+        const optionsHtml = RANKERS_FIELDS.map(f => `<option value="${f.id}">${f.title} (${f.id})</option>`).join("");
+        if (previewSelect) previewSelect.innerHTML = optionsHtml;
+        if (rankingsSelect) rankingsSelect.innerHTML = optionsHtml;
+      },
+
+      /**
+       * RENDER FIELD CARD COMPONENT (Reusable across Landing & Explore)
+       */
+      createFieldCardHtml(field) {
+        const userAttempts = (this.ledger.attempts || []).filter(a => a.fieldId === field.id);
+        const bestUserScore = userAttempts.length ? Math.max(...userAttempts.map(a => a.score)) : null;
+        const bestUserPct = userAttempts.length ? Math.max(...userAttempts.map(a => a.percentile)) : null;
+
+        return `
+          <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-md bg-obsidian-950 border border-white/10 font-mono text-[11px] text-cyan-300">
+                  ${field.id}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[11px] font-medium text-blue-300">
+                  ${field.domain}
+                </span>
+              </div>
+
+              <div class="flex items-start gap-3.5 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-obsidian-950 border border-white/10 flex items-center justify-center text-lg text-blue-400 shrink-0 font-mono">
+                  ${field.icon}
+                </div>
+                <div>
+                  <h3 class="font-display text-lg font-bold text-white leading-snug">${field.title}</h3>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">
+                    Target Bank: ${field.bankTarget} Qs • 10 Min Evaluation
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                ${field.description}
+              </p>
+            </div>
+
+            <div>
+              <!-- Difficulty Stratification Bar -->
+              <div class="mb-4">
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
+                  <span>FOUNDATIONAL ${field.difficultyDistribution.foundational}%</span>
+                  <span>ANALYTICAL ${field.difficultyDistribution.analytical}%</span>
+                  <span>MASTER ${field.difficultyDistribution.master}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-obsidian-950 overflow-hidden flex">
+                  <div class="bg-cyan-400 h-full" style="width: ${field.difficultyDistribution.foundational}%"></div>
+                  <div class="bg-blue-500 h-full" style="width: ${field.difficultyDistribution.analytical}%"></div>
+                  <div class="bg-violet-500 h-full" style="width: ${field.difficultyDistribution.master}%"></div>
+                </div>
+              </div>
+
+              ${bestUserScore ? `
+                <div class="mb-4 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between text-xs font-mono">
+                  <span class="text-emerald-300">YOUR PERSONAL BEST</span>
+                  <span class="text-white font-bold">${bestUserScore} pts (${bestUserPct}% Pctl)</span>
+                </div>
+              ` : `
+                <div class="mb-4 px-3 py-2 rounded-xl bg-obsidian-950/70 border border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>DEMO COHORT: ${field.demoParticipants.toLocaleString()}</span>
+                  <span>MEDIAN: ${field.medianScore} PTS</span>
+                </div>
+              `}
+
+              <div class="flex items-center gap-2.5 pt-2 border-t border-white/[0.06]">
+                <button onclick="RankersApp.startAssessment('${field.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition text-center shadow-lg shadow-blue-600/20">
+                  Launch Assessment
+                </button>
+                <button onclick="RankersApp.openFieldDetail('${field.id}')" class="py-2.5 px-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-white/10 text-xs font-medium text-slate-300 hover:text-white transition">
+                  Overview
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * LANDING PAGE RENDERERS
+       */
+      renderLandingPage() {
+        // 1. Featured Fields
+        const featuredContainer = document.getElementById("featured-fields-grid");
+        if (featuredContainer) {
+          const featured = RANKERS_FIELDS.filter(f => f.featured);
+          featuredContainer.innerHTML = featured.map(f => this.createFieldCardHtml(f)).join("");
+        }
+
+        // 2. 13 Domains Taxonomy Grid
+        const domainsContainer = document.getElementById("landing-domains-grid");
+        if (domainsContainer) {
+          domainsContainer.innerHTML = RANKERS_DOMAINS.map(domain => {
+            const count = RANKERS_FIELDS.filter(f => f.domain === domain).length;
+            return `
+              <button onclick="RankersApp.filterExploreByDomain('${domain}')" class="glass-card rounded-xl p-3.5 text-left group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-white group-hover:text-cyan-300 transition">${domain}</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-obsidian-950 border border-white/10 text-blue-400">${count}</span>
+                </div>
+                <div class="text-[10px] font-mono text-slate-500 mt-1">Independent fields →</div>
+              </button>
+            `;
+          }).join("");
+        }
+
+        // 3. Unexpected & Specialized Fields
+        const unexpectedContainer = document.getElementById("unexpected-fields-grid");
+        if (unexpectedContainer) {
+          const unexpected = RANKERS_FIELDS.filter(f => f.unexpected);
+          unexpectedContainer.innerHTML = unexpected.map(f => `
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-mono text-violet-300 mb-2">
+                  <span>${f.id}</span>
+                  <span>${f.icon}</span>
+                </div>
+                <h3 class="font-display text-base font-bold text-white mb-1.5">${f.title}</h3>
+                <p class="text-xs text-slate-400 leading-relaxed mb-4">${f.description}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-3 border-t border-white/[0.06]">
+                <button onclick="RankersApp.startAssessment('${f.id}')" class="flex-1 py-2 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-xs font-medium text-violet-200 transition">
+                  Test Field
+                </button>
+                <button onclick="RankersApp.openFieldDetail('${f.id}')" class="px-3 py-2 rounded-lg bg-obsidian-950 border border-white/10 text-xs text-slate-300 hover:text-white">
+                  Inspect
+                </button>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        // 4. Landing Leaderboard Preview
+        const previewSelect = document.getElementById("preview-leaderboard-select");
+        const selectedFieldId = previewSelect ? previewSelect.value : "FLD-ACA-001";
+        this.renderLandingLeaderboardPreview(selectedFieldId);
+      },
+
+      renderLandingLeaderboardPreview(fieldId) {
+        const tbody = document.getElementById("landing-leaderboard-tbody");
+        if (!tbody) return;
+        const rows = getLeaderboardForField(fieldId, this.ledger).slice(0, 6);
+        tbody.innerHTML = rows.map((r, idx) => `
+          <tr class="${r.isUser ? 'bg-blue-600/15 border-l-2 border-l-cyan-400' : 'hover:bg-white/[0.02]'} transition">
+            <td class="py-3.5 px-4 font-mono font-bold ${idx < 3 ? 'text-cyan-300' : 'text-slate-400'}">#${String(idx + 1).padStart(2, '0')}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-white">${r.name}</div>
+              <div class="text-[11px] font-mono text-slate-500">${r.uid}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-300">${r.fieldId}</td>
+            <td class="py-3.5 px-4 font-mono font-bold text-white tabular-nums">${r.score} <span class="text-[10px] text-slate-500">/ 1000</span></td>
+            <td class="py-3.5 px-4 font-mono text-cyan-300 tabular-nums">${r.percentile}%</td>
+            <td class="py-3.5 px-4 font-mono text-slate-400 tabular-nums">${this.formatTime(r.timeSec)}</td>
+            <td class="py-3.5 px-4 text-right">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono ${r.isUser ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/10 text-amber-300 border border-amber-500/25'}">
+                [${r.recordType}]
+              </span>
+            </td>
+          </tr>
+        `).join("");
+      },
+
+      /**
+       * HERO SEARCH & COMMAND PALETTE SEARCH
+       */
+      handleHeroSearch(query) {
+        const dropdown = document.getElementById("hero-search-dropdown");
+        if (!dropdown) return;
+        const q = (query || "").trim().toLowerCase();
+        if (!q) {
+          dropdown.classList.add("hidden");
+          return;
+        }
+
+        const matches = RANKERS_FIELDS.filter(f =>
+          f.title.toLowerCase().includes(q) ||
+          f.domain.toLowerCase().includes(q) ||
+          f.description.toLowerCase().includes(q) ||
+          f.id.toLowerCase().includes(q)
+        );
+
+        dropdown.classList.remove("hidden");
+        if (matches.length === 0) {
+          dropdown.innerHTML = `
+            <div class="p-4 text-xs text-slate-400 font-mono">
+              No active field matched "${query}". Try Mathematics, Astronomy, Programming, Football, History, or Cryptography.
+            </div>
+          `;
+          return;
+        }
+
+        dropdown.innerHTML = matches.map(f => `
+          <div class="p-3.5 hover:bg-blue-600/15 border-b border-white/[0.06] last:border-b-0 flex items-center justify-between gap-3 transition">
+            <div class="cursor-pointer flex-1" onclick="RankersApp.openFieldDetail('${f.id}')">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-cyan-400">${f.id}</span>
+                <span class="font-display font-bold text-sm text-white">${f.title}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian-800 text-slate-300">${f.domain}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">${f.description}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="RankersApp.startAssessment('${f.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">
+                Start Test
+              </button>
+            </div>
+          </div>
+        `).join("");
+      },
+
+      openCommandSearch() {
+        const modal = document.getElementById("command-search-modal");
+        const input = document.getElementById("command-search-input");
+        if (modal) modal.classList.remove("hidden");
+        this.renderCommandResults("");
+        if (input) {
+          input.value = "";
+          setTimeout(() => input.focus(), 40);
+        }
+      },
+
+      closeCommandSearch() {
+        const modal = document.getElementById("command-search-modal");
+        if (modal) modal.classList.add("hidden");
+      },
+
+      renderCommandResults(query) {
+        const container = document.getElementById("command-search-results");
+        if (!container) return;
+        const q = (query || "").trim().toLowerCase();
+        const matches = RANKERS_FIELDS.filter(f =>
+          !q ||
+          f.title.toLowerCase().includes(q) ||
+          f.domain.toLowerCase().includes(q) ||
+          f.id.toLowerCase().includes(q)
+        ).slice(0, 10);
+
+        container.innerHTML = matches.map(f => `
+          <div class="p-3 rounded-xl hover:bg-white/[0.05] flex items-center justify-between gap-3 transition">
+            <div class="cursor-pointer flex-1" onclick="RankersApp.closeCommandSearch(); RankersApp.openFieldDetail('${f.id}')">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">${f.icon}</span>
+                <span class="font-display font-semibold text-sm text-white">${f.title}</span>
+                <span class="font-mono text-[11px] text-cyan-400">${f.id}</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${f.domain} • ${f.description}</div>
+            </div>
+            <button onclick="RankersApp.closeCommandSearch(); RankersApp.startAssessment('${f.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600/25 hover:bg-blue-600 border border-blue-500/40 text-xs font-medium text-white transition shrink-0">
+              Launch Test →
+            </button>
+          </div>
+        `).join("");
+      },
+
+      /**
+       * EXPLORE VIEW (explore.html)
+       */
+      filterExploreByDomain(domain) {
+        this.selectedDomainFilter = domain;
+        this.navigate("explore");
+        this.renderExploreDomainPills();
+        this.renderExploreCatalogue();
+      },
+
+      renderExploreDomainPills() {
+        const container = document.getElementById("explore-domain-pills");
+        if (!container) return;
+        const allDomains = ["ALL", ...RANKERS_DOMAINS];
+        container.innerHTML = allDomains.map(dom => {
+          const active = this.selectedDomainFilter === dom;
+          return `
+            <button 
+              onclick="RankersApp.selectedDomainFilter='${dom}'; RankersApp.renderExploreDomainPills(); RankersApp.renderExploreCatalogue();"
+              class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium transition border ${
+                active
+                  ? "bg-blue-600 text-white border-blue-400 shadow-lg shadow-blue-600/25"
+                  : "bg-obsidian-900 text-slate-300 border-white/10 hover:border-white/25"
+              }">
+              ${dom === "ALL" ? `All Domains (${RANKERS_FIELDS.length})` : dom}
+            </button>
+          `;
+        }).join("");
+      },
+
+      renderExploreCatalogue() {
+        const grid = document.getElementById("explore-fields-grid");
+        if (!grid) return;
+        const searchInput = document.getElementById("explore-search-input");
+        const sortSelect = document.getElementById("explore-sort-select");
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        const sortMode = sortSelect ? sortSelect.value : "featured";
+
+        let list = RANKERS_FIELDS.filter(f => {
+          const matchesDomain = this.selectedDomainFilter === "ALL" || f.domain === this.selectedDomainFilter;
+          const matchesQuery = !query ||
+            f.title.toLowerCase().includes(query) ||
+            f.domain.toLowerCase().includes(query) ||
+            f.description.toLowerCase().includes(query) ||
+            f.id.toLowerCase().includes(query);
+          return matchesDomain && matchesQuery;
+        });
+
+        if (sortMode === "az") {
+          list.sort((a, b) => a.title.localeCompare(b.title));
+        } else if (sortMode === "participants") {
+          list.sort((a, b) => b.demoParticipants - a.demoParticipants);
+        } else if (sortMode === "difficulty") {
+          list.sort((a, b) => b.difficultyDistribution.master - a.difficultyDistribution.master);
+        }
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full glass-card rounded-2xl p-10 text-center">
+              <div class="font-display text-lg font-bold text-white">No matching fields in current filter</div>
+              <p class="text-xs text-slate-400 mt-1">Reset domain filter or search term to view all 26 independent fields.</p>
+              <button onclick="RankersApp.selectedDomainFilter='ALL'; document.getElementById('explore-search-input').value=''; RankersApp.renderExploreDomainPills(); RankersApp.renderExploreCatalogue();" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-xs font-semibold text-white">
+                Reset Filters
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = list.map(f => this.createFieldCardHtml(f)).join("");
+      },
+
+      /**
+       * FIELD DETAIL OVERVIEW (field.html)
+       */
+      openFieldDetail(fieldId) {
+        const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
+        const container = document.getElementById("field-detail-container");
+        if (!container) return;
+
+        const leaderboard = getLeaderboardForField(field.id, this.ledger).slice(0, 5);
+        const isFav = (this.ledger.user.favourites || []).includes(field.id);
+
+        container.innerHTML = `
+          <div class="mb-6 flex items-center justify-between">
+            <button onclick="RankersApp.navigate('explore')" class="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white">
+              ← Back to Field Catalogue (explore.html)
+            </button>
+            <span class="text-xs font-mono text-cyan-400">MODULE // field.html?id=${field.id}</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 sm:p-8 border border-white/10 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                  <span class="px-2.5 py-1 rounded bg-obsidian-950 border border-white/10 font-mono text-xs text-cyan-300">${field.id}</span>
+                  <span class="px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-xs font-medium text-blue-300">${field.domain}</span>
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold text-white flex items-center gap-3">
+                  <span>${field.icon}</span>
+                  <span>${field.title}</span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 mt-3 max-w-2xl leading-relaxed">${field.description}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <button onclick="RankersApp.toggleFavouriteField('${field.id}')" class="px-4 py-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-white/15 text-xs font-mono ${isFav ? 'text-amber-300 border-amber-500/40' : 'text-slate-300'} transition">
+                  ${isFav ? '★ Pinned to Profile' : '☆ Pin Field'}
+                </button>
+                <button onclick="RankersApp.startAssessment('${field.id}')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-xs sm:text-sm font-semibold text-white shadow-xl shadow-blue-600/25 transition">
+                  Start Timed Assessment →
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-white/[0.08]">
+              <div class="p-4 rounded-xl bg-obsidian-950/80 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400">CALIBRATED BANK TARGET</div>
+                <div class="text-xl font-display font-bold text-white mt-1">${field.bankTarget} Questions</div>
+                <div class="text-[11px] text-slate-500">10 Q Demo / 25 Q Prod</div>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian-950/80 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400">TIME ALLOCATION</div>
+                <div class="text-xl font-display font-bold text-cyan-300 mt-1">10:00 Mins</div>
+                <div class="text-[11px] text-slate-500">Speed-adjusted tiebreaker</div>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian-950/80 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400">DEMO COHORT MEDIAN</div>
+                <div class="text-xl font-display font-bold text-white mt-1">${field.medianScore} / 1000</div>
+                <div class="text-[11px] text-amber-300 font-mono">[SANDBOX BENCHMARK]</div>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian-950/80 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400">STRATIFICATION RATIO</div>
+                <div class="text-xl font-display font-bold text-violet-300 mt-1">${field.difficultyDistribution.foundational}/${field.difficultyDistribution.analytical}/${field.difficultyDistribution.master}%</div>
+                <div class="text-[11px] text-slate-500">Foundational / Analytical / Master</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top 5 Field Standings Preview -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="font-display text-lg font-bold text-white">${field.title} — Field Leaderboard Snapshot</h2>
+                <p class="text-xs text-slate-400">Independent rankings for ${field.id}. Demo records are clearly marked.</p>
+              </div>
+              <button onclick="RankersApp.activeRankingFieldId='${field.id}'; RankersApp.navigate('rankings');" class="text-xs font-mono text-blue-400 hover:text-blue-300">
+                View Full Leaderboard →
+              </button>
+            </div>
+            <div class="divide-y divide-white/[0.06] text-xs">
+              ${leaderboard.map((r, i) => `
+                <div class="py-3 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono font-bold text-cyan-300 w-7">#${i + 1}</span>
+                    <span class="font-medium text-white">${r.name}</span>
+                    <span class="font-mono text-[11px] text-slate-500">${r.uid}</span>
+                  </div>
+                  <div class="flex items-center gap-4 font-mono">
+                    <span class="text-white font-bold">${r.score} pts</span>
+                    <span class="text-cyan-300">${r.percentile}% Pctl</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-obsidian-950 border border-white/10 text-slate-400">[${r.recordType}]</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        this.navigate("field");
+      },
+
+      toggleFavouriteField(fieldId) {
+        const favs = this.ledger.user.favourites || [];
+        const idx = favs.indexOf(fieldId);
+        if (idx >= 0) {
+          favs.splice(idx, 1);
+          this.showToast(`Removed ${fieldId} from pinned profile fields.`);
+        } else {
+          favs.push(fieldId);
+          this.showToast(`Pinned ${fieldId} to your Identity Profile.`);
+        }
+        this.ledger.user.favourites = favs;
+        saveUserLedger(this.ledger);
+        this.openFieldDetail(fieldId);
+      },
+
+      /**
+       * ==========================================================================
+       * REUSABLE ASSESSMENT ENGINE (test.html & results.html)
+       * ==========================================================================
+       */
+      startAssessment(fieldId) {
+        const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
+        if (this.activeTest.timerInterval) clearInterval(this.activeTest.timerInterval);
+
+        const questions = buildCalibratedAssessmentForField(field);
+        this.activeTest = {
+          field,
+          questions,
+          currentIndex: 0,
+          answers: {},
+          flagged: {},
+          remainingSeconds: field.timeLimitSeconds || 600,
+          totalSeconds: field.timeLimitSeconds || 600,
+          timerInterval: null,
+          isSubmitted: false
+        };
+
+        // Populate test header
+        document.getElementById("test-field-badge").textContent = field.id;
+        document.getElementById("test-field-title").textContent = `${field.title} Assessment`;
+        document.getElementById("test-field-domain").textContent = `${field.domain} • ${questions.length} Calibrated Questions`;
+
+        this.renderCurrentTestQuestion();
+        this.startTestTimer();
+        this.navigate("test");
+      },
+
+      startTestTimer() {
+        const timerEl = document.getElementById("test-timer-display");
+        if (timerEl) timerEl.textContent = this.formatTime(this.activeTest.remainingSeconds);
+
+        this.activeTest.timerInterval = setInterval(() => {
+          if (this.activeTest.isSubmitted) {
+            clearInterval(this.activeTest.timerInterval);
+            return;
+          }
+          this.activeTest.remainingSeconds--;
+          if (timerEl) {
+            timerEl.textContent = this.formatTime(Math.max(0, this.activeTest.remainingSeconds));
+          }
+          if (this.activeTest.remainingSeconds <= 0) {
+            clearInterval(this.activeTest.timerInterval);
+            this.finalizeAssessment();
+          }
+        }, 1000);
+      },
+
+      renderCurrentTestQuestion() {
+        const { questions, currentIndex, answers, flagged } = this.activeTest;
+        if (!questions.length) return;
+        const q = questions[currentIndex];
+
+        // Progress Bar
+        const answeredCount = Object.keys(answers).length;
+        const pct = Math.round((answeredCount / questions.length) * 100);
+        document.getElementById("test-progress-bar").style.width = `${pct}%`;
+        document.getElementById("test-progress-label").textContent = `${answeredCount} / ${questions.length} Answered`;
+
+        // Question Index & Difficulty Badge
+        document.getElementById("test-q-index").textContent = `QUESTION ${String(currentIndex + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`;
+        const diffEl = document.getElementById("test-q-difficulty");
+        diffEl.textContent = `${q.tier} TIER`;
+        diffEl.className = `font-mono text-[11px] px-2.5 py-0.5 rounded border ${
+          q.tier === "MASTER"
+            ? "bg-violet-500/15 text-violet-300 border-violet-500/30"
+            : q.tier === "ANALYTICAL"
+            ? "bg-blue-500/15 text-blue-300 border-blue-500/30"
+            : "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
+        }`;
+
+        // Flag status
+        const isFlagged = !!flagged[currentIndex];
+        const flagBtn = document.getElementById("test-flag-btn");
+        const flagLabel = document.getElementById("test-flag-label");
+        if (flagBtn && flagLabel) {
+          flagLabel.textContent = isFlagged ? "Flagged for Review (F)" : "Flag for Review (F)";
+          flagBtn.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-mono transition ${
+            isFlagged
+              ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
+              : "bg-obsidian-950 hover:bg-obsidian-800 border-white/10 text-slate-300"
+          }`;
+        }
+
+        // Prompt
+        document.getElementById("test-q-prompt").textContent = q.prompt;
+
+        // Options
+        const optionsContainer = document.getElementById("test-options-container");
+        const selectedOption = answers[currentIndex];
+        const letters = ["A", "B", "C", "D"];
+
+        optionsContainer.innerHTML = q.options.map((optText, optIdx) => {
+          const isSelected = selectedOption === optIdx;
+          return `
+            <button 
+              onclick="RankersApp.selectAnswerOption(${optIdx})"
+              class="w-full text-left p-4 rounded-xl border transition flex items-start gap-3.5 group ${
+                isSelected
+                  ? "bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-950/40"
+                  : "bg-obsidian-950/70 hover:bg-obsidian-800/80 border-white/10 text-slate-200"
+              }">
+              <span class="w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 border ${
+                isSelected
+                  ? "bg-blue-500 text-white border-blue-400"
+                  : "bg-obsidian-900 text-slate-400 border-white/10 group-hover:border-white/25"
+              }">
+                ${letters[optIdx] || optIdx + 1}
+              </span>
+              <span class="text-xs sm:text-sm leading-relaxed pt-0.5">${optText}</span>
+            </button>
+          `;
+        }).join("");
+
+        // Prev / Next button state
+        const prevBtn = document.getElementById("test-prev-btn");
+        const nextBtn = document.getElementById("test-next-btn");
+        if (prevBtn) prevBtn.disabled = currentIndex === 0;
+        if (nextBtn) {
+          if (currentIndex === questions.length - 1) {
+            nextBtn.textContent = "Review & Submit →";
+            nextBtn.onclick = () => this.openSubmitConfirmationModal();
+          } else {
+            nextBtn.textContent = "Next Question (N) →";
+            nextBtn.onclick = () => this.stepQuestion(1);
+          }
+        }
+
+        this.renderTestMatrix();
+      },
+
+      renderTestMatrix() {
+        const matrix = document.getElementById("test-matrix-grid");
+        if (!matrix) return;
+        const { questions, currentIndex, answers, flagged } = this.activeTest;
+
+        matrix.innerHTML = questions.map((_, idx) => {
+          const isCurrent = idx === currentIndex;
+          const isAnswered = answers[idx] !== undefined;
+          const isFlagged = !!flagged[idx];
+
+          let styleClass = "bg-obsidian-950 border-white/15 text-slate-400 hover:border-white/30";
+          if (isFlagged) {
+            styleClass = "bg-amber-500/25 border-amber-400 text-amber-200";
+          } else if (isAnswered) {
+            styleClass = "bg-blue-600/30 border-blue-500 text-white";
+          }
+          if (isCurrent) {
+            styleClass += " ring-2 ring-cyan-400";
+          }
+
+          return `
+            <button 
+              onclick="RankersApp.jumpToQuestion(${idx})"
+              class="h-10 rounded-lg border font-mono text-xs font-bold transition ${styleClass}">
+              ${String(idx + 1).padStart(2, "0")}
+            </button>
+          `;
+        }).join("");
+      },
+
+      selectAnswerOption(optionIndex) {
+        this.activeTest.answers[this.activeTest.currentIndex] = optionIndex;
+        this.renderCurrentTestQuestion();
+      },
+
+      toggleFlagCurrentQuestion() {
+        const idx = this.activeTest.currentIndex;
+        this.activeTest.flagged[idx] = !this.activeTest.flagged[idx];
+        this.renderCurrentTestQuestion();
+      },
+
+      stepQuestion(delta) {
+        const nextIdx = this.activeTest.currentIndex + delta;
+        if (nextIdx >= 0 && nextIdx < this.activeTest.questions.length) {
+          this.activeTest.currentIndex = nextIdx;
+          this.renderCurrentTestQuestion();
+        }
+      },
+
+      jumpToQuestion(index) {
+        if (index >= 0 && index < this.activeTest.questions.length) {
+          this.activeTest.currentIndex = index;
+          this.renderCurrentTestQuestion();
+        }
+      },
+
+      openSubmitConfirmationModal() {
+        const modal = document.getElementById("submit-confirm-modal");
+        const summary = document.getElementById("submit-modal-summary");
+        const answeredCount = Object.keys(this.activeTest.answers).length;
+        const total = this.activeTest.questions.length;
+        const flaggedCount = Object.values(this.activeTest.flagged).filter(Boolean).length;
+
+        if (summary) {
+          summary.textContent = `You have answered ${answeredCount} of ${total} calibrated questions (${flaggedCount} flagged for review). Upon confirmation, your calibrated score and percentile rank will be registered in your local Rankers ledger.`;
+        }
+        if (modal) modal.classList.remove("hidden");
+      },
+
+      closeSubmitConfirmationModal() {
+        const modal = document.getElementById("submit-confirm-modal");
+        if (modal) modal.classList.add("hidden");
+      },
+
+      finalizeAssessment() {
+        this.closeSubmitConfirmationModal();
+        if (this.activeTest.timerInterval) clearInterval(this.activeTest.timerInterval);
+        this.activeTest.isSubmitted = true;
+
+        const { field, questions, answers, remainingSeconds, totalSeconds } = this.activeTest;
+        const timeUsedSec = Math.max(5, totalSeconds - remainingSeconds);
+
+        // Calculate Weighted Score & Accuracy
+        let correctCount = 0;
+        let weightedPoints = 0;
+        let maxWeightedPoints = 0;
+
+        const breakdown = questions.map((q, idx) => {
+          const weight = q.tier === "MASTER" ? 1.35 : q.tier === "ANALYTICAL" ? 1.15 : 1.0;
+          maxWeightedPoints += weight;
+          const userChoice = answers[idx];
+          const isCorrect = userChoice === q.correctIndex;
+          if (isCorrect) {
+            correctCount++;
+            weightedPoints += weight;
+          }
+          return {
+            index: idx + 1,
+            tier: q.tier,
+            prompt: q.prompt,
+            userAnswerText: userChoice !== undefined ? q.options[userChoice] : "Unanswered",
+            correctAnswerText: q.options[q.correctIndex],
+            isCorrect
+          };
+        });
+
+        const accuracy = Math.round((correctCount / questions.length) * 100);
+        // Speed efficiency bonus (up to 60 pts for accurate completion)
+        const speedFactor = Math.max(0, (totalSeconds - timeUsedSec) / totalSeconds);
+        const speedBonus = Math.round((correctCount / questions.length) * 60 * speedFactor);
+        const baseCalibrated = Math.round((weightedPoints / maxWeightedPoints) * 940);
+        const calibratedScore = Math.min(1000, baseCalibrated + speedBonus);
+
+        // Compute synthetic percentile placement relative to field median
+        const z = (calibratedScore - field.medianScore) / 145;
+        const rawPercentile = 100 / (1 + Math.exp(-1.7 * z));
+        const percentile = Number(Math.min(99.9, Math.max(1.0, rawPercentile)).toFixed(1));
+
+        // Save to persistent user ledger
+        const attemptRecord = {
+          attemptId: `ATT-${Math.floor(1000 + Math.random() * 9000)}`,
+          fieldId: field.id,
+          score: calibratedScore,
+          percentile,
+          accuracy,
+          correctCount,
+          totalQuestions: questions.length,
+          timeSec: timeUsedSec,
+          timestamp: new Date().toISOString().replace("T", " ").slice(0, 16) + " UTC",
+          isUser: true
+        };
+
+        this.ledger.attempts.unshift(attemptRecord);
+        saveUserLedger(this.ledger);
+        this.updateGlobalHeaderStats();
+
+        this.renderResultsView(field, attemptRecord, breakdown);
+        this.navigate("results");
+        this.showToast(`Assessment Scored: ${calibratedScore} pts (${percentile}% Percentile) in ${field.title}`);
+      },
+
+      renderResultsView(field, attemptRecord, breakdown) {
+        const container = document.getElementById("results-detail-container");
+        if (!container) return;
+
+        const updatedLeaderboard = getLeaderboardForField(field.id, this.ledger);
+        const userRankIndex = updatedLeaderboard.findIndex(r => r.isUser);
+        const rankDisplay = userRankIndex >= 0 ? `#${userRankIndex + 1}` : "--";
+
+        container.innerHTML = `
+          <div class="mb-6 flex items-center justify-between">
+            <span class="text-xs font-mono text-cyan-400">MODULE // results.html • ${attemptRecord.attemptId}</span>
+            <span class="text-xs font-mono text-emerald-400">✓ SAVED TO LOCAL PERSISTENT LEDGER</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 sm:p-8 border border-blue-500/35 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-white/10">
+              <div>
+                <div class="text-xs font-mono text-blue-400 uppercase mb-1">${field.id} • ${field.domain}</div>
+                <h1 class="font-display text-2xl sm:text-4xl font-bold text-white">${field.title} — Evaluation Report</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Completed ${attemptRecord.timestamp} • Verification UID: ${this.ledger.user.uid}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button onclick="RankersApp.activeRankingFieldId='${field.id}'; RankersApp.navigate('rankings');" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition">
+                  Inspect Field Leaderboard (${rankDisplay})
+                </button>
+                <button onclick="RankersApp.navigate('profile')" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-medium text-slate-200 transition">
+                  Open Identity Dashboard
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 Score Metrics -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+              <div class="p-4 rounded-xl bg-obsidian-950 border border-white/10">
+                <div class="text-[11px] font-mono text-slate-400">CALIBRATED SCORE</div>
+                <div class="font-display text-3xl font-bold text-white mt-1 tabular-nums">${attemptRecord.score} <span class="text-xs font-mono text-slate-500">/ 1000</span></div>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian-950 border border-white/10">
+                <div class="text-[11px] font-mono text-slate-400">PERCENTILE STANDING</div>
+                <div class="font-display text-3xl font-bold text-cyan-300 mt-1 tabular-nums">${attemptRecord.percentile}%</div>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian-950 border border-white/10">
+                <div class="text-[11px] font-mono text-slate-400">RAW ACCURACY</div>
+                <div class="font-display text-3xl font-bold text-emerald-300 mt-1 tabular-nums">${attemptRecord.correctCount}/${attemptRecord.totalQuestions} (${attemptRecord.accuracy}%)</div>
+              </div>
+              <div class="p-4 rounded-xl bg-obsidian-950 border border-white/10">
+                <div class="text-[11px] font-mono text-slate-400">TIME ELAPSED</div>
+                <div class="font-display text-3xl font-bold text-violet-300 mt-1 tabular-nums">${this.formatTime(attemptRecord.timeSec)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question-by-Question Verification Key -->
+          <div class="glass-card rounded-2xl p-6 border border-white/10">
+            <h2 class="font-display text-lg font-bold text-white mb-4">Item-Level Psychometric Verification</h2>
+            <div class="space-y-3">
+              ${breakdown.map(item => `
+                <div class="p-4 rounded-xl bg-obsidian-950/80 border ${item.isCorrect ? 'border-emerald-500/25' : 'border-rose-500/30'}">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="font-mono text-xs text-slate-400">Q${String(item.index).padStart(2, '0')} • ${item.tier} TIER</span>
+                    <span class="font-mono text-xs font-bold ${item.isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                      ${item.isCorrect ? '✓ VERIFIED CORRECT' : '✕ INCORRECT / UNANSWERED'}
+                    </span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-medium text-white mb-2">${item.prompt}</div>
+                  <div class="text-xs text-slate-300">
+                    <span class="text-slate-500 font-mono">Your Response:</span> ${item.userAnswerText}
+                  </div>
+                  ${!item.isCorrect ? `
+                    <div class="text-xs text-cyan-300 mt-1">
+                      <span class="text-slate-500 font-mono">Calibrated Key:</span> ${item.correctAnswerText}
+                    </div>
+                  ` : ''}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * ==========================================================================
+       * GLOBAL RANKINGS VIEW (rankings.html)
+       * ==========================================================================
+       */
+      renderRankingsView(fieldId) {
+        this.activeRankingFieldId = fieldId || this.activeRankingFieldId;
+        const select = document.getElementById("rankings-field-select");
+        if (select) select.value = this.activeRankingFieldId;
+
+        const records = getLeaderboardForField(this.activeRankingFieldId, this.ledger);
+
+        // Render Top 3 Podium
+        const podiumContainer = document.getElementById("rankings-podium-container");
+        if (podiumContainer) {
+          const top3 = records.slice(0, 3);
+          podiumContainer.innerHTML = top3.map((r, idx) => `
+            <div class="glass-card rounded-2xl p-5 border ${r.isUser ? 'border-cyan-400/60' : 'border-white/10'} relative">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-blue-500/15 text-cyan-300 border border-blue-500/30">
+                  RANK #0${idx + 1}
+                </span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded ${r.isUser ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}">
+                  [${r.recordType}]
+                </span>
+              </div>
+              <div class="font-display text-lg font-bold text-white">${r.name}</div>
+              <div class="text-xs font-mono text-slate-400 mb-4">${r.uid}</div>
+              <div class="pt-3 border-t border-white/[0.06] flex items-center justify-between font-mono text-xs">
+                <div>
+                  <div class="text-[10px] text-slate-500">SCORE</div>
+                  <div class="text-base font-bold text-white tabular-nums">${r.score}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-500">PERCENTILE</div>
+                  <div class="text-base font-bold text-cyan-300 tabular-nums">${r.percentile}%</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-500">TIME</div>
+                  <div class="text-base font-bold text-slate-300 tabular-nums">${this.formatTime(r.timeSec)}</div>
+                </div>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        this.renderRankingsTableOnly();
+      },
+
+      setRankingsSort(mode) {
+        this.rankingsSortMode = mode;
+        const btnScore = document.getElementById("sort-btn-score");
+        const btnTime = document.getElementById("sort-btn-time");
+        if (btnScore && btnTime) {
+          if (mode === "score") {
+            btnScore.className = "px-3 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300";
+            btnTime.className = "px-3 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-slate-300";
+          } else {
+            btnTime.className = "px-3 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300";
+            btnScore.className = "px-3 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-slate-300";
+          }
+        }
+        this.renderRankingsTableOnly();
+      },
+
+      renderRankingsTableOnly() {
+        const tbody = document.getElementById("rankings-table-tbody");
+        if (!tbody) return;
+        const searchInput = document.getElementById("rankings-participant-search");
+        const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+        let records = getLeaderboardForField(this.activeRankingFieldId, this.ledger);
+        if (this.rankingsSortMode === "time") {
+          records = [...records].sort((a, b) => a.timeSec - b.timeSec);
+        }
+
+        if (query) {
+          records = records.filter(r => r.name.toLowerCase().includes(query) || r.uid.toLowerCase().includes(query));
+        }
+
+        tbody.innerHTML = records.map((r, idx) => `
+          <tr class="${r.isUser ? 'bg-blue-600/15 border-l-2 border-l-cyan-400' : 'hover:bg-white/[0.02]'} transition">
+            <td class="py-3.5 px-4 font-mono font-bold ${idx < 3 ? 'text-cyan-300' : 'text-slate-400'}">#${String(idx + 1).padStart(2, "0")}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-white">${r.name}</div>
+              <div class="text-[11px] font-mono text-slate-500">${r.uid}</div>
+            </td>
+            <td class="py-3.5 px-4 font-mono font-bold text-white tabular-nums">${r.score} <span class="text-[10px] text-slate-500">/ 1000</span></td>
+            <td class="py-3.5 px-4 font-mono text-cyan-300 tabular-nums">${r.percentile}%</td>
+            <td class="py-3.5 px-4 font-mono text-slate-300 tabular-nums">${r.accuracy}%</td>
+            <td class="py-3.5 px-4 font-mono text-slate-400 tabular-nums">${this.formatTime(r.timeSec)}</td>
+            <td class="py-3.5 px-4 text-right">
+              <span class="px-2.5 py-0.5 rounded text-[10px] font-mono ${r.isUser ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/10 text-amber-300 border border-amber-500/25'}">
+                [${r.recordType}]
+              </span>
+            </td>
+          </tr>
+        `).join("");
+      },
+
+      launchCurrentRankingFieldTest() {
+        this.startAssessment(this.activeRankingFieldId);
+      },
+
+      /**
+       * ==========================================================================
+       * IDENTITY DASHBOARD PROFILE VIEW (profile.html)
+       * ==========================================================================
+       */
+      renderProfileView() {
+        const attempts = this.ledger.attempts || [];
+        const uniqueFields = [...new Set(attempts.map(a => a.fieldId))];
+        const bestScore = attempts.length ? Math.max(...attempts.map(a => a.score)) : 0;
+        const bestPercentile = attempts.length ? Math.max(...attempts.map(a => a.percentile)).toFixed(1) : "0.0";
+
+        // Update 4 top counters
+        const elFields = document.getElementById("profile-stat-fields");
+        const elPct = document.getElementById("profile-stat-percentile");
+        const elBest = document.getElementById("profile-stat-best-score");
+        const elAtt = document.getElementById("profile-stat-attempts");
+
+        if (elFields) elFields.textContent = uniqueFields.length;
+        if (elPct) elPct.textContent = `${bestPercentile}%`;
+        if (elBest) elBest.textContent = bestScore;
+        if (elAtt) elAtt.textContent = attempts.length;
+
+        // 1. Personal Bests by Field
+        const pbContainer = document.getElementById("profile-personal-bests-list");
+        if (pbContainer) {
+          if (uniqueFields.length === 0) {
+            pbContainer.innerHTML = `<div class="text-xs text-slate-400 py-4">No completed assessments yet. Launch any field to establish your first standing.</div>`;
+          } else {
+            pbContainer.innerHTML = uniqueFields.map(fid => {
+              const field = RANKERS_FIELDS.find(f => f.id === fid) || { id: fid, title: fid, domain: "General" };
+              const fieldAttempts = attempts.filter(a => a.fieldId === fid);
+              const best = fieldAttempts.reduce((b, c) => (c.score > b.score ? c : b), fieldAttempts[0]);
+              return `
+                <div class="p-4 rounded-xl bg-obsidian-950/80 border border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs text-cyan-400">${field.id}</span>
+                      <span class="font-display font-bold text-white text-sm">${field.title}</span>
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian-800 text-slate-400">${field.domain}</span>
+                    </div>
+                    <div class="text-[11px] font-mono text-slate-400 mt-1">
+                      Attempts: ${fieldAttempts.length} • Peak Accuracy: ${best.accuracy}% • Best Time: ${this.formatTime(best.timeSec)}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-4">
+                    <div class="text-right font-mono">
+                      <div class="text-sm font-bold text-white tabular-nums">${best.score} pts</div>
+                      <div class="text-xs text-cyan-300 tabular-nums">${best.percentile}% Percentile</div>
+                    </div>
+                    <button onclick="RankersApp.startAssessment('${field.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 border border-blue-500/40 text-xs font-medium text-white transition">
+                      Retest
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        // 2. Chronological Assessment History
+        const historyContainer = document.getElementById("profile-recent-history-list");
+        if (historyContainer) {
+          historyContainer.innerHTML = attempts.map(a => {
+            const field = RANKERS_FIELDS.find(f => f.id === a.fieldId) || { title: a.fieldId };
+            return `
+              <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-cyan-400">${a.attemptId}</span>
+                    <span class="font-semibold text-white">${field.title}</span>
+                    <span class="font-mono text-slate-500">(${a.fieldId})</span>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-500 mt-0.5">${a.timestamp} • Duration: ${this.formatTime(a.timeSec)}</div>
+                </div>
+                <div class="flex items-center gap-4 font-mono">
+                  <span class="text-slate-300">${a.correctCount}/${a.totalQuestions} (${a.accuracy}%)</span>
+                  <span class="text-white font-bold">${a.score} pts</span>
+                  <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${a.percentile}% Pctl</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // 3. Achievement Badges
+        const achievementsContainer = document.getElementById("profile-achievements-grid");
+        if (achievementsContainer) {
+          const badges = [
+            {
+              title: "First Calibration",
+              desc: "Complete at least 1 standardized field assessment.",
+              unlocked: attempts.length >= 1
+            },
+            {
+              title: "Top Decile Scholar (90%+)",
+              desc: "Achieve a 90.0% or higher percentile in any knowledge field.",
+              unlocked: attempts.some(a => a.percentile >= 90)
+            },
+            {
+              title: "Multi-Domain Polymath",
+              desc: "Establish verified rankings across 3 or more distinct fields.",
+              unlocked: uniqueFields.length >= 3
+            },
+            {
+              title: "Apex Precision (950+ Score)",
+              desc: "Record a calibrated score of 950/1000 or higher.",
+              unlocked: attempts.some(a => a.score >= 950)
+            }
+          ];
+
+          achievementsContainer.innerHTML = badges.map(b => `
+            <div class="p-3.5 rounded-xl border ${b.unlocked ? 'bg-blue-950/25 border-blue-500/40' : 'bg-obsidian-950/50 border-white/5 opacity-60'} flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 ${b.unlocked ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-obsidian-900 text-slate-500'}">
+                ${b.unlocked ? '★' : '🔒'}
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white">${b.title}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${b.desc}</div>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        // 4. Pinned / Favourite Fields
+        const favContainer = document.getElementById("profile-favourites-list");
+        if (favContainer) {
+          const favIds = this.ledger.user.favourites || [];
+          favContainer.innerHTML = favIds.map(fid => {
+            const f = RANKERS_FIELDS.find(x => x.id === fid);
+            if (!f) return "";
+            return `
+              <div class="p-3 rounded-xl bg-obsidian-950/80 border border-white/10 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-white">${f.icon} ${f.title}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${f.id} • ${f.domain}</div>
+                </div>
+                <button onclick="RankersApp.startAssessment('${f.id}')" class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-blue-600 text-[11px] font-mono text-slate-200 hover:text-white transition">
+                  Test →
+                </button>
+              </div>
+            `;
+          }).join("");
+        }
+      },
+
+      copyProfileVerificationCard() {
+        const attempts = this.ledger.attempts || [];
+        const uniqueFields = [...new Set(attempts.map(a => a.fieldId))];
+        const bestScore = attempts.length ? Math.max(...attempts.map(a => a.score)) : 0;
+        const bestPercentile = attempts.length ? Math.max(...attempts.map(a => a.percentile)).toFixed(1) : "0.0";
+
+        const shareText = `RANKERS VERIFIED SCHOLAR LEDGER — ${this.ledger.user.name} (${this.ledger.user.uid}) | Fields Ranked: ${uniqueFields.length} | Peak Calibrated Score: ${bestScore}/1000 | Peak Percentile: ${bestPercentile}% | Knowledge Has a Rank.`;
+
+        const tempInput = document.createElement("textarea");
+        tempInput.value = shareText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+
+        this.showToast("Copied shareable Rankers Verification Summary to clipboard!");
+      },
+
+      resetDemoHistory() {
+        this.ledger = getDefaultLedger();
+        saveUserLedger(this.ledger);
+        this.updateGlobalHeaderStats();
+        this.renderProfileView();
+        this.showToast("Sandbox ledger restored to default benchmark state.");
+      },
+
+      /**
+       * ARCHITECTURE BLUEPRINT MODAL & TOAST SYSTEM
+       */
+      openArchitectureModal() {
+        const modal = document.getElementById("architecture-modal");
+        if (modal) modal.classList.remove("hidden");
+      },
+
+      closeArchitectureModal() {
+        const modal = document.getElementById("architecture-modal");
+        if (modal) modal.classList.add("hidden");
+      },
+
+      showToast(message) {
+        const toast = document.getElementById("toast-notification");
+        const msgEl = document.getElementById("toast-message");
+        if (!toast || !msgEl) return;
+        msgEl.textContent = message;
+        toast.classList.remove("hidden");
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 3800);
+      },
+
+      bindKeyboardShortcuts() {
+        window.addEventListener("keydown", (e) => {
+          // Ctrl+K or Cmd+K opens quick field search
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            this.openCommandSearch();
+            return;
+          }
+          if (e.key === "Escape") {
+            this.closeCommandSearch();
+            this.closeSubmitConfirmationModal();
+            this.closeArchitectureModal();
+            const heroDrop = document.getElementById("hero-search-dropdown");
+            if (heroDrop) heroDrop.classList.add("hidden");
+            return;
+          }
+
+          // Assessment shortcuts when active view is "test"
+          if (this.currentView === "test" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+            if (["1", "2", "3", "4"].includes(e.key)) {
+              const optIdx = parseInt(e.key, 10) - 1;
+              this.selectAnswerOption(optIdx);
+            } else if (e.key.toLowerCase() === "f") {
+              this.toggleFlagCurrentQuestion();
+            } else if (e.key.toLowerCase() === "n") {
+              this.stepQuestion(1);
+            } else if (e.key.toLowerCase() === "p") {
+              this.stepQuestion(-1);
+            }
+          }
+        });
+
+        // Close hero search dropdown when clicking outside
+        document.addEventListener("click", (e) => {
+          const heroDrop = document.getElementById("hero-search-dropdown");
+          const heroInput = document.getElementById("hero-search-input");
+          if (heroDrop && heroInput && !heroDrop.contains(e.target) && e.target !== heroInput) {
+            heroDrop.classList.add("hidden");
+          }
+        });
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      RankersApp.init();
+    });
+  </script>
+</body>
+</html>
