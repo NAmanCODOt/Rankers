@@ -2494,13 +2494,94 @@ create policy "Anyone can insert completed test attempts"
 
         this.navigate("field");
       },
+/* ------------------------------------------------------------------------
+- REUSABLE ASSESSMENT ENGINE (test.html)
+- ------------------------------------------------------------------------ */
+      getExternalCategoryMap(fieldId) {
+        const map = {
+          "FLD-ACA-001": 19, // Science: Mathematics
+          "FLD-SCI-002": 17, // Science & Nature
+          "FLD-PRG-003": 18, // Science: Computers
+          "FLD-SPO-004": 21, // Sports
+          "FLD-HIS-006": 23, // History
+          "FLD-TEC-008": 18, // Computers & AI
+          "FLD-ART-010": 10, // Books & Literature
+          "FLD-ENT-012": 11, // Film
+          "FLD-GEN-013": 22, // Geography
+          "FLD-SCI-014": 17, // Biology / Science
+          "FLD-TEC-015": 18, // Cybersecurity / Computers
+          "FLD-SPO-017": 21, // Sports / F1
+          "FLD-ART-022": 12, // Music
+          "FLD-HIS-023": 23, // History
+          "FLD-SCI-024": 17, // Chemistry / Science
+          "FLD-ENT-025": 15, // Video Games
+          "FLD-GEN-026": 9   // General Knowledge
+        };
+        return map[fieldId] || 9;
+      },
 
-      /* ------------------------------------------------------------------------
-       * REUSABLE ASSESSMENT ENGINE (test.html)
-       * ------------------------------------------------------------------------ */
-      launchAssessment(fieldId) {
+      decodeHtmlEntities(str) {
+        const txt = document.createElement("textarea");
+        txt.innerHTML = str;
+        return txt.value;
+      },
+
+      async launchAssessment(fieldId) {
         const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
-        const rawBank = getFieldQuestionBank(field.id);
+        this.showToast(`Preparing 20-question assessment for ${field.title}...`);
+
+        let rawBank = [];
+
+        // 1. Try pulling 20 random questions from your Supabase Cloud Table first
+        if (this.isCloudConnected && this.supabase) {
+          try {
+            const { data, error } = await this.supabase.rpc("get_random_assessment", {
+              p_field_id: field.id
+            });
+            if (!error && Array.isArray(data) && data.length >= 20) {
+              rawBank = data.map((row, idx) => ({
+                id: row.id || `SB-${idx + 1}`,
+                tier: row.tier,
+                prompt: row.prompt,
+                options: [row.option_a, row.option_b, row.option_c, row.option_d],
+                correctIndex: row.correct_index
+              }));
+            }
+          } catch (err) {
+            console.warn("Supabase question fetch fallback:", err);
+          }
+        }
+
+        // 2. If not in Supabase & not one of the custom-authored flagship banks, pull live from OpenTriviaDB API!
+        if (rawBank.length < 20 && !QUESTION_BANKS[field.id]) {
+          try {
+            const catId = this.getExternalCategoryMap(field.id);
+            const res = await fetch(`https://opentdb.com/api.php?amount=20&category=${catId}&type=multiple`);
+            const json = await res.json();
+            if (json && json.response_code === 0 && Array.isArray(json.results) && json.results.length >= 20) {
+              rawBank = json.results.map((item, idx) => {
+                const tierMap = { easy: "FOUNDATIONAL", medium: "ANALYTICAL", hard: "MASTER" };
+                return {
+                  id: `API-${idx + 1}`,
+                  tier: tierMap[item.difficulty] || "ANALYTICAL",
+                  prompt: this.decodeHtmlEntities(item.question),
+                  options: [
+                    this.decodeHtmlEntities(item.correct_answer),
+                    ...item.incorrect_answers.map(ans => this.decodeHtmlEntities(ans))
+                  ],
+                  correctIndex: 0
+                };
+              });
+            }
+          } catch (apiErr) {
+            console.warn("Live trivia API offline fallback:", apiErr);
+          }
+        }
+
+        // 3. Final fallback to built-in local question bank
+        if (rawBank.length < 20) {
+          rawBank = getFieldQuestionBank(field.id);
+        }
 
         // Shuffle options for each question so correct answer is not always option A
         const preparedQuestions = rawBank.slice(0, 20).map((q, idx) => {
