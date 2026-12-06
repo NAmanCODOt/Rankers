@@ -288,7 +288,7 @@ Knowledge Index
 Home
 </button>
 <button data-nav="explore" onclick="RankersApp.navigate('explore')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white">
-Explore <span id="nav-field-count" class="ml-1 text-[11px] opacity-75">26</span>
+Explore <span id="nav-field-count" class="ml-1 text-[11px] opacity-75">30</span>
 </button>
 <button data-nav="rankings" onclick="RankersApp.navigate('rankings')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white">
 Rankings
@@ -424,8 +424,8 @@ Explore All
 <div class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
 <div class="glass-card rounded-2xl p-5 text-left">
 <div class="text-xs font-medium text-slate-400">Available Fields</div>
-<div class="font-display text-2xl sm:text-3xl font-bold text-white mt-1" id="stat-active-fields">26</div>
-<div class="text-xs text-indigo-300 mt-1">Across 13 core domains</div>
+<div class="font-display text-2xl sm:text-3xl font-bold text-white mt-1" id="stat-active-fields">30</div>
+<div class="text-xs text-indigo-300 mt-1">Across 5 knowledge categories</div>
 </div>
 <div class="glass-card rounded-2xl p-5 text-left">
 <div class="text-xs font-medium text-slate-400">Question Bank</div>
@@ -519,7 +519,7 @@ Explore All
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-white/[0.06]">
 <div class="mb-6">
 <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Browse By Category</span>
-<h2 class="font-display text-2xl font-bold text-white mt-1">13 Knowledge Domains</h2>
+<h2 class="font-display text-2xl font-bold text-white mt-1">5 Knowledge Categories</h2>
 </div>
 <div id="trending-domains-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
 <!-- Populated dynamically -->
@@ -1721,29 +1721,21 @@ MODULAR APPLICATION ARCHITECTURE (Single-File Static + Supabase Cloud)
 <script>
 /**
 - ============================================================================
-- 1. DOMAIN TAXONOMY (13 Core Domains)
+- 1. DOMAIN TAXONOMY (5 Core Categories)
 - ============================================================================
 */
 const RANKERS_DOMAINS = [
-{ id: "ALL", name: "All Domains", icon: "🌐" },
+{ id: "ALL", name: "All Categories", icon: "🌐" },
 { id: "Academics", name: "Academics", icon: "📐" },
-{ id: "Science and Nature", name: "Science & Nature", icon: "🔭" },
 { id: "Technology", name: "Technology", icon: "⚡" },
-{ id: "Programming", name: "Programming", icon: "💻" },
-{ id: "Engineering", name: "Engineering", icon: "⚙️" },
-{ id: "Languages", name: "Languages", icon: "🗣️" },
-{ id: "Business and Economics", name: "Business & Economics", icon: "📈" },
-{ id: "Arts and Literature", name: "Arts & Literature", icon: "🎨" },
-{ id: "Sports", name: "Sports", icon: "⚽" },
-{ id: "Humanities", name: "Humanities", icon: "🧠" },
-{ id: "Entertainment", name: "Entertainment", icon: "🎬" },
 { id: "General Knowledge", name: "General Knowledge", icon: "🧭" },
-{ id: "History and Culture", name: "History & Culture", icon: "🏛️" }
+{ id: "Logic & Strategy", name: "Logic & Strategy", icon: "♟️" },
+{ id: "Special Interests", name: "Special Interests", icon: "✦" }
 ];
 
 /**
 - ============================================================================
-- 2. EXTENSIBLE FIELD CATALOGUE (26 Independent Fields across all 13 Domains)
+- 2. EXTENSIBLE FIELD CATALOGUE (30 Independent Fields across 5 Categories)
 - ============================================================================
 */
 const RANKERS_FIELDS = [
@@ -1761,7 +1753,7 @@ description: "Number theory, linear algebra, calculus, probability distributions
 {
 id: "FLD-SCI-002",
 title: "Astronomy & Astrophysics",
-domain: "Science and Nature",
+domain: "Academics",
 icon: "🪐",
 featured: true,
 unexpected: false,
@@ -1772,7 +1764,7 @@ description: "Stellar nucleosynthesis, orbital mechanics, relativistic cosmology
 {
 id: "FLD-PRG-003",
 title: "Algorithms & Systems Programming",
-domain: "Programming",
+domain: "Technology",
 icon: "⌨️",
 featured: true,
 unexpected: false,
@@ -1783,7 +1775,7 @@ description: "Asymptotic complexity, graph algorithms, memory management, concur
 {
 id: "FLD-SPO-004",
 title: "Football Tactics & Global History",
-domain: "Sports",
+domain: "Logic & Strategy",
 icon: "⚽",
 featured: true,
 unexpected: false,
@@ -1794,7 +1786,7 @@ description: "Positional play, pressing traps, World Cup and Champions League hi
 {
 id: "FLD-HUM-005",
 title: "Cognitive Psychology & Neuroscience",
-domain: "Humanities",
+domain: "Academics",
 icon: "🧠",
 featured: true,
 unexpected: false,
@@ -1805,7 +1797,7 @@ description: "Decision heuristics, cognitive biases, memory systems, behavioral 
 {
 id: "FLD-HIS-006",
 title: "World History & Civilizations",
-domain: "History and Culture",
+domain: "General Knowledge",
 icon: "🏛️",
 featured: true,
 unexpected: false,
@@ -1816,7 +1808,7 @@ description: "Classical antiquity, silk road trade networks, industrial revoluti
 {
 id: "FLD-BUS-007",
 title: "Macroeconomics & Game Theory",
-domain: "Business and Economics",
+domain: "Logic & Strategy",
 icon: "📊",
 featured: false,
 unexpected: true,
@@ -1838,7 +1830,7 @@ description: "Transformer attention mechanisms, backpropagation, loss landscapes
 {
 id: "FLD-ENG-009",
 title: "Aerospace & Propulsion Engineering",
-domain: "Engineering",
+domain: "Academics",
 icon: "🚀",
 featured: false,
 unexpected: true,
@@ -1849,7 +1841,7 @@ description: "Compressible aerodynamics, Tsiolkovsky rocket equation, specific i
 {
 id: "FLD-ART-010",
 title: "World Literature & Modernist Canon",
-domain: "Arts and Literature",
+domain: "Academics",
 icon: "📖",
 featured: false,
 unexpected: false,
@@ -1860,7 +1852,7 @@ description: "Comparative poetics, narrative structure, Russian realism, Latin A
 {
 id: "FLD-LNG-011",
 title: "Etymology & Comparative Linguistics",
-domain: "Languages",
+domain: "Academics",
 icon: "🔤",
 featured: false,
 unexpected: true,
@@ -1871,7 +1863,7 @@ description: "Proto-Indo-European roots, phonetic shifts (Grimm's Law), morpholo
 {
 id: "FLD-ENT-012",
 title: "Cinema History & Directing Craft",
-domain: "Entertainment",
+domain: "Special Interests",
 icon: "🎬",
 featured: false,
 unexpected: true,
@@ -1893,7 +1885,7 @@ description: "Maritime choke points, sovereign exclaves, demographic transitions
 {
 id: "FLD-SCI-014",
 title: "Molecular Biology & Genetics",
-domain: "Science and Nature",
+domain: "Academics",
 icon: "🧬",
 featured: false,
 unexpected: false,
@@ -1915,7 +1907,7 @@ description: "Elliptic-curve cryptography, zero-knowledge proofs, TLS handshakes
 {
 id: "FLD-ENG-016",
 title: "Semiconductor & VLSI Design",
-domain: "Engineering",
+domain: "Technology",
 icon: "🔬",
 featured: false,
 unexpected: false,
@@ -1926,7 +1918,7 @@ description: "CMOS transistor physics, EUV photolithography, clock skew, pipelin
 {
 id: "FLD-SPO-017",
 title: "Formula 1 Engineering & Strategy",
-domain: "Sports",
+domain: "Logic & Strategy",
 icon: "🏎️",
 featured: false,
 unexpected: false,
@@ -1937,7 +1929,7 @@ description: "Ground-effect aerodynamics, tire thermal degradation, undercut pit
 {
 id: "FLD-HUM-018",
 title: "Epistemology & Formal Logic",
-domain: "Humanities",
+domain: "Logic & Strategy",
 icon: "⚖️",
 featured: false,
 unexpected: false,
@@ -1959,7 +1951,7 @@ description: "Wavefunction operators, Schrödinger equation, Bell's inequalities
 {
 id: "FLD-PRG-020",
 title: "Database Internals & Distributed Systems",
-domain: "Programming",
+domain: "Technology",
 icon: "🗄️",
 featured: false,
 unexpected: false,
@@ -1970,7 +1962,7 @@ description: "B+ trees, LSM trees, Raft/Paxos consensus, MVCC isolation levels, 
 {
 id: "FLD-BUS-021",
 title: "Corporate Finance & Valuation",
-domain: "Business and Economics",
+domain: "Academics",
 icon: "💼",
 featured: false,
 unexpected: false,
@@ -1981,7 +1973,7 @@ description: "Discounted cash flows, WACC, Black-Scholes option pricing, capital
 {
 id: "FLD-ART-022",
 title: "Music Theory & Harmonic Counterpoint",
-domain: "Arts and Literature",
+domain: "Special Interests",
 icon: "🎼",
 featured: false,
 unexpected: false,
@@ -1992,7 +1984,7 @@ description: "Voice leading, modal interchange, polyrhythms, fugal exposition, o
 {
 id: "FLD-HIS-023",
 title: "Architectural History & Urbanism",
-domain: "History and Culture",
+domain: "Special Interests",
 icon: "🏛️",
 featured: false,
 unexpected: false,
@@ -2003,7 +1995,7 @@ description: "Gothic vaulting, Bauhaus modernism, Roman concrete engineering, tr
 {
 id: "FLD-SCI-024",
 title: "Organic & Physical Chemistry",
-domain: "Science and Nature",
+domain: "Academics",
 icon: "⚗️",
 featured: false,
 unexpected: false,
@@ -2014,7 +2006,7 @@ description: "Stereochemistry, nucleophilic substitution, Gibbs free energy, mol
 {
 id: "FLD-ENT-025",
 title: "Game Design & Interactive Systems",
-domain: "Entertainment",
+domain: "Special Interests",
 icon: "🎮",
 featured: false,
 unexpected: false,
@@ -2025,13 +2017,57 @@ description: "Core feedback loops, procedural generation, level design pacing, g
 {
 id: "FLD-GEN-026",
 title: "Horology & Mechanical Watchmaking",
-domain: "General Knowledge",
+domain: "Special Interests",
 icon: "⌚",
 featured: false,
 unexpected: false,
 timeLimitSec: 600,
 difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
 description: "Swiss lever escapements, tourbillon cages, perpetual calendar gear trains, balance springs, and chronometer certification."
+},
+{
+id: "FLD-ACA-027",
+title: "Classical Physics & Applied Mechanics",
+domain: "Academics",
+icon: "⚙️",
+featured: true,
+unexpected: false,
+timeLimitSec: 720,
+difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+description: "Kinematics, Newtonian mechanics, rotational dynamics, gravitation, oscillations, waves, thermodynamics, and conservation laws."
+},
+{
+id: "FLD-ACA-028",
+title: "English Language & Composition",
+domain: "Academics",
+icon: "✍️",
+featured: false,
+unexpected: false,
+timeLimitSec: 600,
+difficultyDistribution: { foundational: 45, analytical: 35, master: 20 },
+description: "Grammar, vocabulary in context, reading comprehension, rhetoric, sentence structure, argument analysis, and effective composition."
+},
+{
+id: "FLD-ACA-029",
+title: "Statistics & Probability",
+domain: "Academics",
+icon: "📊",
+featured: false,
+unexpected: false,
+timeLimitSec: 720,
+difficultyDistribution: { foundational: 35, analytical: 45, master: 20 },
+description: "Descriptive statistics, probability distributions, sampling, estimation, hypothesis testing, correlation, regression, and statistical inference."
+},
+{
+id: "FLD-ACA-030",
+title: "Environmental Science & Ecology",
+domain: "Academics",
+icon: "🌱",
+featured: false,
+unexpected: false,
+timeLimitSec: 660,
+difficultyDistribution: { foundational: 40, analytical: 40, master: 20 },
+description: "Ecosystems, biodiversity, nutrient cycles, population dynamics, climate systems, conservation, pollution, and sustainable resource use."
 }
 ];
 
@@ -2205,8 +2241,8 @@ const QUESTION_BANKS = {
 
 /**
 - ============================================================================
-- 4. DOMAIN-AWARE 20-QUESTION GENERATOR FOR ALL 26 CATALOGUE FIELDS
-- (Guarantees every single field in the 26-field directory has a complete,
+- 4. DOMAIN-AWARE 20-QUESTION GENERATOR FOR ALL 30 CATALOGUE FIELDS
+- (Guarantees every single field in the 30-field directory has a complete,
 - balanced 20-question assessment ready to take immediately.)
 - ============================================================================
 */
@@ -3123,6 +3159,8 @@ if (rankSel) rankSel.innerHTML = optionsHtml;
 },
 
 renderLandingView() {
+const navFieldCount = document.getElementById("nav-field-count");
+if (navFieldCount) navFieldCount.textContent = RANKERS_FIELDS.length;
 document.getElementById("stat-active-fields").textContent = RANKERS_FIELDS.length;
 document.getElementById("stat-total-questions").textContent = RANKERS_FIELDS.length * 20;
 document.getElementById("stat-user-attempts").textContent = this.attemptsLedger.length;
@@ -3139,7 +3177,7 @@ const featured = RANKERS_FIELDS.filter(f => f.featured);
 featuredGrid.innerHTML = featured.map(f => this.buildFieldCardHTML(f)).join("");
 }
 
-// 13 Domains Strip
+// 5 Category Strip
 const domainStrip = document.getElementById("trending-domains-strip");
 if (domainStrip) {
 const domainsOnly = RANKERS_DOMAINS.filter(d => d.id !== "ALL");
@@ -3445,7 +3483,7 @@ if (filtered.length === 0) {
 grid.innerHTML = `
 <div class="col-span-full glass-panel rounded-2xl p-10 text-center">
 <div class="text-base font-bold text-white">No matching fields found</div>
-<p class="text-xs text-slate-400 mt-1">Try resetting your domain filter or searching another keyword.</p>
+<p class="text-xs text-slate-400 mt-1">Try resetting your category filter or searching another keyword.</p>
 <button onclick="RankersApp.setExploreDomain('ALL')" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white">Reset Filters</button>
 </div>
 `;
@@ -3550,7 +3588,11 @@ const map = {
 "FLD-HIS-023": 23, // History
 "FLD-SCI-024": 17, // Chemistry / Science
 "FLD-ENT-025": 15, // Video Games
-"FLD-GEN-026": 9 // General Knowledge
+"FLD-GEN-026": 9, // General Knowledge
+"FLD-ACA-027": 17, // Physics / Science & Nature
+"FLD-ACA-028": 10, // English / Books & Literature
+"FLD-ACA-029": 19, // Statistics / Mathematics
+"FLD-ACA-030": 17 // Environmental Science / Science & Nature
 };
 return map[fieldId] || 9;
 },
