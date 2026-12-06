@@ -741,10 +741,9 @@
             <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 text-xl">♧</div>
             <div class="flex-1">
               <h2 class="font-display text-lg font-bold text-white">Friends leaderboards need a cloud account</h2>
-              <p class="text-sm text-slate-400 mt-1 max-w-2xl">Connect Rankers to Supabase and sign in to create or join a group. Your group code and invite link will let friends join the same private leaderboard from their own devices.</p>
+              <p class="text-sm text-slate-400 mt-1 max-w-2xl">Sign in or create a Rankers account to create or join a group. Your group code and invite link let friends join the same private leaderboard from their own devices.</p>
               <div class="flex flex-wrap gap-2 mt-4">
                 <button onclick="RankersApp.openAuthModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Sign In / Create Account</button>
-                <button onclick="RankersApp.openBackendModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200">Connect Supabase</button>
               </div>
             </div>
           </div>
@@ -1090,373 +1089,6 @@
         <button onclick="RankersApp.handleSupabaseSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-200">
           Sign Out
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. SUPABASE CLOUD BACKEND CONFIGURATION & 1-CLICK SQL GENERATOR MODAL -->
-  <div id="backend-setup-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-white/15 p-6 shadow-2xl my-8">
-      <div class="flex items-center justify-between pb-4 border-b border-white/10">
-        <div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">100% Free Cloud Database</div>
-          <h3 class="font-display text-xl font-bold text-white">Backend Connector</h3>
-        </div>
-        <button onclick="RankersApp.closeBackendModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-400 hover:text-white">✕</button>
-      </div>
-
-      <div class="mt-5 space-y-4 text-xs">
-        <p class="text-slate-300 leading-relaxed">
-          Paste your free <strong>Supabase Project URL</strong> and <strong>Anon Public Key</strong> below to switch Rankers from Local Browser Mode to Global Cloud Mode.
-        </p>
-
-        <div class="grid grid-cols-1 gap-3.5">
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">1. Supabase Project URL</label>
-            <input id="sb-url-input" type="text" placeholder="https://your-project-id.supabase.co" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-medium mb-1">2. Supabase Anon (Public) Key</label>
-            <input id="sb-key-input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <button onclick="RankersApp.saveSupabaseConfig()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/25">
-            Connect & Save Cloud Backend
-          </button>
-          <button onclick="RankersApp.copySupabaseSqlScript()" class="px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300">
-            📋 Copy SQL Setup Code (Paste in Supabase SQL Editor)
-          </button>
-          <button onclick="RankersApp.disconnectSupabaseConfig()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-400 hover:text-white ml-auto">
-            Switch to Local Mode
-          </button>
-        </div>
-
-        <!-- SQL Preview Box -->
-        <div class="mt-4 pt-4 border-t border-white/10">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-semibold text-slate-200">SQL Database Setup Script (Creates Tables, Indexes & RLS Security):</span>
-            <button onclick="RankersApp.copySupabaseSqlScript()" class="text-indigo-400 hover:underline">Copy SQL</button>
-          </div>
-          <pre id="sb-sql-code-block" class="p-3.5 rounded-xl bg-slate-950 border border-white/10 text-[11px] text-slate-300 overflow-x-auto max-h-44 leading-relaxed select-all">-- 1. Create Profiles Table
-create table if not exists public.rankers_profiles (
-  id uuid references auth.users(id) on delete cascade primary key,
-  display_name text not null,
-  created_at timestamp with time zone default now()
-);
-
--- 2. Create Global Attempts / Leaderboard Table
-create table if not exists public.rankers_attempts (
-  id uuid default gen_random_uuid() primary key,
-  user_id uuid references auth.users(id) on delete set null,
-  participant_name text not null,
-  field_id text not null,
-  score integer not null check (score >= 0 and score <= 1000),
-  accuracy integer not null check (accuracy >= 0 and accuracy <= 100),
-  correct_count integer not null,
-  total_questions integer not null,
-  time_sec integer not null,
-  created_at timestamp with time zone default now()
-);
-
--- 3. Create Fast Leaderboard Lookup Index
-create index if not exists idx_rankers_attempts_field_score
-  on public.rankers_attempts (field_id, score desc, time_sec asc);
-
--- 4. Enable Row Level Security (RLS)
-alter table public.rankers_profiles enable row level security;
-alter table public.rankers_attempts enable row level security;
-
--- 5. Security Policies
-drop policy if exists "Public can read profiles" on public.rankers_profiles;
-create policy "Public can read profiles"
-  on public.rankers_profiles for select using (true);
-
-drop policy if exists "Users can upsert own profile" on public.rankers_profiles;
-create policy "Users can upsert own profile"
-  on public.rankers_profiles for insert with check (auth.uid() = id);
-
-drop policy if exists "Public can read leaderboards" on public.rankers_attempts;
-create policy "Public can read leaderboards"
-  on public.rankers_attempts for select using (true);
-
-drop policy if exists "Anyone can insert completed test attempts" on public.rankers_attempts;
-create policy "Anyone can insert completed test attempts"
-  on public.rankers_attempts for insert with check (true);
-
--- 6. Friend Groups (4-5 digit invite numbers)
-create table if not exists public.rankers_groups (
-  id uuid default gen_random_uuid() primary key,
-  name text not null check (char_length(name) between 2 and 32),
-  invite_code text not null unique check (invite_code ~ '^[0-9]{5}$'),
-  created_by uuid references auth.users(id) on delete cascade not null,
-  created_at timestamptz default now()
-);
-
-create table if not exists public.rankers_group_members (
-  group_id uuid references public.rankers_groups(id) on delete cascade not null,
-  user_id uuid references auth.users(id) on delete cascade not null,
-  display_name text not null,
-  joined_at timestamptz default now(),
-  primary key (group_id, user_id)
-);
-
--- 7. Shareable PvP challenge invitations and player results
-create table if not exists public.rankers_challenges (
-  id uuid default gen_random_uuid() primary key,
-  group_id uuid references public.rankers_groups(id) on delete cascade not null,
-  field_id text not null,
-  created_by uuid references auth.users(id) on delete cascade not null,
-  invite_token text not null unique,
-  created_at timestamptz default now()
-);
-
-create table if not exists public.rankers_challenge_attempts (
-  id uuid default gen_random_uuid() primary key,
-  challenge_id uuid references public.rankers_challenges(id) on delete cascade not null,
-  user_id uuid references auth.users(id) on delete cascade not null,
-  participant_name text not null,
-  score integer not null check (score between 0 and 1000),
-  accuracy integer not null check (accuracy between 0 and 100),
-  correct_count integer not null,
-  total_questions integer not null,
-  time_sec integer not null,
-  created_at timestamptz default now(),
-  unique (challenge_id, user_id)
-);
-
-create index if not exists idx_rankers_group_members_user on public.rankers_group_members(user_id);
-create index if not exists idx_rankers_challenges_group on public.rankers_challenges(group_id, created_at desc);
-create index if not exists idx_rankers_challenge_attempts_score on public.rankers_challenge_attempts(challenge_id, score desc, time_sec asc);
-
-alter table public.rankers_groups enable row level security;
-alter table public.rankers_group_members enable row level security;
-alter table public.rankers_challenges enable row level security;
-alter table public.rankers_challenge_attempts enable row level security;
-
-drop policy if exists "Group creators can read their groups" on public.rankers_groups;
-create policy "Group creators can read their groups"
-  on public.rankers_groups for select to authenticated using (created_by = auth.uid());
-
-drop policy if exists "Users can read their own group memberships" on public.rankers_group_members;
-create policy "Users can read their own group memberships"
-  on public.rankers_group_members for select to authenticated using (user_id = auth.uid());
-
-drop policy if exists "Challenge creators can read their challenges" on public.rankers_challenges;
-create policy "Challenge creators can read their challenges"
-  on public.rankers_challenges for select to authenticated using (created_by = auth.uid());
-
-drop policy if exists "Players can read their own challenge results" on public.rankers_challenge_attempts;
-create policy "Players can read their own challenge results"
-  on public.rankers_challenge_attempts for select to authenticated using (user_id = auth.uid());
-
--- 8. Create a group and automatically add its creator
-create or replace function public.rankers_create_group(p_name text)
-returns table(group_id uuid, group_name text, invite_code text)
-language plpgsql security definer set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_name text := trim(coalesce(p_name, ''));
-  v_code text;
-  v_group_id uuid;
-  v_display_name text;
-begin
-  if v_user_id is null then raise exception 'Sign in to create a friends group.'; end if;
-  if char_length(v_name) < 2 or char_length(v_name) > 32 then raise exception 'Group name must be 2–32 characters.'; end if;
-  v_display_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'display_name', ''), 'Ranker');
-  loop
-    v_code := floor(random() * 90000 + 10000)::int::text;
-    exit when not exists (select 1 from public.rankers_groups g where g.invite_code = v_code);
-  end loop;
-  insert into public.rankers_groups(name, invite_code, created_by)
-    values (v_name, v_code, v_user_id) returning id into v_group_id;
-  insert into public.rankers_group_members(group_id, user_id, display_name)
-    values (v_group_id, v_user_id, v_display_name)
-    on conflict (group_id, user_id) do nothing;
-  return query select g.id, g.name, g.invite_code from public.rankers_groups g where g.id = v_group_id;
-end;
-$$;
-
--- 9. Join a group by its 4-5 digit invite number
-create or replace function public.rankers_join_group(p_code text)
-returns table(group_id uuid, group_name text, invite_code text)
-language plpgsql security definer set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_group public.rankers_groups%rowtype;
-  v_display_name text;
-begin
-  if v_user_id is null then raise exception 'Sign in to join a friends group.'; end if;
-  if coalesce(p_code, '') !~ '^[0-9]{4,5}$' then raise exception 'Enter a valid 4–5 digit group number.'; end if;
-  select * into v_group from public.rankers_groups g where g.invite_code = p_code limit 1;
-  if v_group.id is null then raise exception 'No group was found for that invite number.'; end if;
-  v_display_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'display_name', ''), 'Ranker');
-  insert into public.rankers_group_members(group_id, user_id, display_name)
-    values (v_group.id, v_user_id, v_display_name)
-    on conflict (group_id, user_id) do update set display_name = excluded.display_name;
-  return query select v_group.id, v_group.name, v_group.invite_code;
-end;
-$$;
-
--- 10. Return only groups the signed-in user belongs to
-create or replace function public.rankers_my_groups()
-returns table(group_id uuid, group_name text, invite_code text, member_count bigint, created_at timestamptz)
-language sql stable security definer set search_path = public
-as $$
-  select g.id, g.name, g.invite_code,
-         (select count(*) from public.rankers_group_members all_members where all_members.group_id = g.id),
-         g.created_at
-  from public.rankers_groups g
-  join public.rankers_group_members mine on mine.group_id = g.id
-  where mine.user_id = auth.uid()
-  order by g.created_at desc;
-$$;
-
--- 11. Friends leaderboard: each member's personal best in one field
-create or replace function public.rankers_group_leaderboard(p_group_id uuid, p_field_id text)
-returns table(rank bigint, participant_name text, score integer, accuracy integer, correct_count integer, total_questions integer, time_sec integer, created_at timestamptz)
-language plpgsql stable security definer set search_path = public
-as $$
-begin
-  if auth.uid() is null or not exists (
-    select 1 from public.rankers_group_members gm where gm.group_id = p_group_id and gm.user_id = auth.uid()
-  ) then raise exception 'You must be a member of this group to view its leaderboard.'; end if;
-  return query
-  with best as (
-    select distinct on (a.user_id)
-      a.participant_name, a.score, a.accuracy, a.correct_count, a.total_questions, a.time_sec, a.created_at
-    from public.rankers_attempts a
-    join public.rankers_group_members gm on gm.user_id = a.user_id
-    where gm.group_id = p_group_id and a.field_id = p_field_id and a.user_id is not null
-    order by a.user_id, a.score desc, a.time_sec asc, a.created_at desc
-  ), ranked as (
-    select row_number() over (order by b.score desc, b.time_sec asc, b.created_at asc) as place,
-           b.participant_name, b.score, b.accuracy, b.correct_count, b.total_questions, b.time_sec, b.created_at
-    from best b
-  )
-  select r.place, r.participant_name, r.score, r.accuracy, r.correct_count, r.total_questions, r.time_sec, r.created_at
-  from ranked r order by r.place;
-end;
-$$;
-
--- 12. Create a shareable challenge for a group and a selected knowledge field
-create or replace function public.rankers_create_challenge(p_group_id uuid, p_field_id text)
-returns table(challenge_id uuid, invite_token text)
-language plpgsql security definer set search_path = public
-as $$
-declare
-  v_id uuid;
-  v_token text := replace(gen_random_uuid()::text, '-', '');
-begin
-  if auth.uid() is null or not exists (
-    select 1 from public.rankers_group_members gm where gm.group_id = p_group_id and gm.user_id = auth.uid()
-  ) then raise exception 'Join this group before creating a challenge.'; end if;
-  insert into public.rankers_challenges(group_id, field_id, created_by, invite_token)
-    values (p_group_id, p_field_id, auth.uid(), v_token) returning id into v_id;
-  return query select v_id, v_token;
-end;
-$$;
-
--- 13. Open a challenge link; joining the challenge also joins its friend group
-create or replace function public.rankers_join_challenge(p_token text)
-returns table(challenge_id uuid, group_id uuid, field_id text, group_name text, invite_code text)
-language plpgsql security definer set search_path = public
-as $$
-declare
-  v_user_id uuid := auth.uid();
-  v_challenge public.rankers_challenges%rowtype;
-  v_group public.rankers_groups%rowtype;
-  v_display_name text;
-begin
-  if v_user_id is null then raise exception 'Sign in to join this challenge.'; end if;
-  select * into v_challenge from public.rankers_challenges c where c.invite_token = p_token limit 1;
-  if v_challenge.id is null then raise exception 'This challenge link is invalid or no longer available.'; end if;
-  select * into v_group from public.rankers_groups g where g.id = v_challenge.group_id;
-  v_display_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'display_name', ''), 'Ranker');
-  insert into public.rankers_group_members(group_id, user_id, display_name)
-    values (v_group.id, v_user_id, v_display_name)
-    on conflict (group_id, user_id) do update set display_name = excluded.display_name;
-  return query select v_challenge.id, v_group.id, v_challenge.field_id, v_group.name, v_group.invite_code;
-end;
-$$;
-
--- 14. Save or improve the signed-in player's best result for this challenge
-create or replace function public.rankers_record_challenge_attempt(
-  p_challenge_id uuid, p_score integer, p_accuracy integer, p_correct_count integer,
-  p_total_questions integer, p_time_sec integer, p_participant_name text
-)
-returns void language plpgsql security definer set search_path = public
-as $$
-declare
-  v_group_id uuid;
-begin
-  if auth.uid() is null then raise exception 'Sign in before submitting a PvP result.'; end if;
-  select c.group_id into v_group_id from public.rankers_challenges c where c.id = p_challenge_id;
-  if v_group_id is null or not exists (
-    select 1 from public.rankers_group_members gm where gm.group_id = v_group_id and gm.user_id = auth.uid()
-  ) then raise exception 'Join the challenge group before submitting a result.'; end if;
-  insert into public.rankers_challenge_attempts(
-    challenge_id, user_id, participant_name, score, accuracy, correct_count, total_questions, time_sec
-  ) values (
-    p_challenge_id, auth.uid(), coalesce(nullif(trim(p_participant_name), ''), 'Ranker'),
-    p_score, p_accuracy, p_correct_count, p_total_questions, p_time_sec
-  )
-  on conflict (challenge_id, user_id) do update set
-    participant_name = excluded.participant_name,
-    score = excluded.score,
-    accuracy = excluded.accuracy,
-    correct_count = excluded.correct_count,
-    total_questions = excluded.total_questions,
-    time_sec = excluded.time_sec,
-    created_at = now()
-  where excluded.score > rankers_challenge_attempts.score
-     or (excluded.score = rankers_challenge_attempts.score and excluded.time_sec < rankers_challenge_attempts.time_sec);
-end;
-$$;
-
--- 15. Return the challenge standings to members of its group
-create or replace function public.rankers_challenge_leaderboard(p_challenge_id uuid)
-returns table(rank bigint, participant_name text, score integer, accuracy integer, correct_count integer, total_questions integer, time_sec integer, created_at timestamptz)
-language plpgsql stable security definer set search_path = public
-as $$
-declare
-  v_group_id uuid;
-begin
-  select c.group_id into v_group_id from public.rankers_challenges c where c.id = p_challenge_id;
-  if auth.uid() is null or v_group_id is null or not exists (
-    select 1 from public.rankers_group_members gm where gm.group_id = v_group_id and gm.user_id = auth.uid()
-  ) then raise exception 'You must be a member of this challenge group to view its standings.'; end if;
-  return query
-  select row_number() over (order by ca.score desc, ca.time_sec asc, ca.created_at asc) as place,
-         ca.participant_name, ca.score, ca.accuracy, ca.correct_count, ca.total_questions, ca.time_sec, ca.created_at
-  from public.rankers_challenge_attempts ca
-  where ca.challenge_id = p_challenge_id
-  order by ca.score desc, ca.time_sec asc, ca.created_at asc;
-end;
-$$;
-
-revoke all on function public.rankers_create_group(text) from public;
-revoke all on function public.rankers_join_group(text) from public;
-revoke all on function public.rankers_my_groups() from public;
-revoke all on function public.rankers_group_leaderboard(uuid, text) from public;
-revoke all on function public.rankers_create_challenge(uuid, text) from public;
-revoke all on function public.rankers_join_challenge(text) from public;
-revoke all on function public.rankers_record_challenge_attempt(uuid, integer, integer, integer, integer, integer, text) from public;
-revoke all on function public.rankers_challenge_leaderboard(uuid) from public;
-
-grant execute on function public.rankers_create_group(text) to authenticated;
-grant execute on function public.rankers_join_group(text) to authenticated;
-grant execute on function public.rankers_my_groups() to authenticated;
-grant execute on function public.rankers_group_leaderboard(uuid, text) to authenticated;
-grant execute on function public.rankers_create_challenge(uuid, text) to authenticated;
-grant execute on function public.rankers_join_challenge(text) to authenticated;
-grant execute on function public.rankers_record_challenge_attempt(uuid, integer, integer, integer, integer, integer, text) to authenticated;
-grant execute on function public.rankers_challenge_leaderboard(uuid) to authenticated;
-</pre>
-        </div>
       </div>
     </div>
   </div>
@@ -2116,8 +1748,6 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
     const STORAGE_KEYS = {
       USER_PROFILE: "rankers_clean_profile_v3",
       ATTEMPTS_LEDGER: "rankers_clean_attempts_v3",
-      SB_URL: "rankers_supabase_url_v3",
-      SB_KEY: "rankers_supabase_key_v3"
     };
 
     /**
@@ -2219,18 +1849,11 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
 - SUPABASE CLOUD BACKEND INTEGRATION
 - ------------------------------------------------------------------------ */
       getSupabaseCredentials() {
-        const storedUrl = localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL;
-        const storedKey = localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_ANON_KEY;
-        return { url: storedUrl.trim(), key: storedKey.trim() };
+        return { url: DEFAULT_SUPABASE_URL.trim(), key: DEFAULT_SUPABASE_ANON_KEY.trim() };
       },
 
       async initSupabaseClient() {
         const { url, key } = this.getSupabaseCredentials();
-        const urlInput = document.getElementById("sb-url-input");
-        const keyInput = document.getElementById("sb-key-input");
-        if (urlInput) urlInput.value = url;
-        if (keyInput) keyInput.value = key;
-
         if (!url || !key || !window.supabase) {
           this.isCloudConnected = false;
           this.supabase = null;
@@ -2330,8 +1953,7 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
 
       async requireFriendsCloudAccount() {
         if (!this.isCloudConnected || !this.supabase) {
-          this.showToast("Connect the Supabase cloud backend before using friends and PvP.");
-          this.openBackendModal();
+          this.showToast("Rankers cloud service is temporarily unavailable. Please try again later.");
           return false;
         }
         if (!this.cloudUser) {
@@ -2392,7 +2014,7 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
         if (error) {
           console.warn("Friends groups fetch note:", error);
           this.renderFriendsPanel();
-          if (this.rankingsTab === "friends") this.showToast("Friends setup isn't installed yet. Run the updated SQL from Backend Connector.");
+          if (this.rankingsTab === "friends") this.showToast("Friends backend setup is incomplete. Please try again later.");
           return;
         }
         this.friendGroups = Array.isArray(data) ? data : [];
@@ -2642,53 +2264,6 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
         this.showToast("Challenge closed on this device. Existing results remain saved.");
       },
 
-      openBackendModal() {
-        const { url, key } = this.getSupabaseCredentials();
-        document.getElementById("sb-url-input").value = url;
-        document.getElementById("sb-key-input").value = key;
-        document.getElementById("backend-setup-modal").classList.remove("hidden");
-      },
-
-      closeBackendModal() {
-        document.getElementById("backend-setup-modal").classList.add("hidden");
-      },
-
-      async saveSupabaseConfig() {
-        const url = document.getElementById("sb-url-input").value.trim();
-        const key = document.getElementById("sb-key-input").value.trim();
-        if (!url || !key) {
-          this.showToast("Please paste both your Supabase Project URL and Anon Public Key.");
-          return;
-        }
-        localStorage.setItem(STORAGE_KEYS.SB_URL, url);
-        localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
-        await this.initSupabaseClient();
-        if (this.cloudUser) {
-          await this.processIncomingInvites();
-          await this.fetchMyGroups();
-        }
-        this.closeBackendModal();
-        this.showToast("☁️ Connected to Cloud Backend!");
-      },
-
-      disconnectSupabaseConfig() {
-        localStorage.removeItem(STORAGE_KEYS.SB_URL);
-        localStorage.removeItem(STORAGE_KEYS.SB_KEY);
-        this.supabase = null;
-        this.isCloudConnected = false;
-        this.cloudUser = null;
-        this.cloudAttemptsCache = [];
-        this.updateCloudStatusUI();
-        this.renderAllViews();
-        this.closeBackendModal();
-        this.showToast("Switched back to Local Browser Mode.");
-      },
-
-      copySupabaseSqlScript() {
-        const sqlText = document.getElementById("sb-sql-code-block").innerText;
-        this.copyTextToClipboard(sqlText, "📋 SQL Setup Script copied! Paste it into your Supabase SQL Editor and click Run.");
-      },
-
       /* ------------------------------------------------------------------------
 - AUTHENTICATION & DISPLAY NAME MODAL
 - ------------------------------------------------------------------------ */
@@ -2723,7 +2298,7 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
 
         if (!this.isCloudConnected || !this.supabase) {
           this.closeAuthModal();
-          this.showToast(`Display name saved as "${nameVal}" (Local Mode). Connect Supabase anytime for cloud sync!`);
+          this.showToast(`Display name saved as "${nameVal}" (Local Mode). Cloud account creation is temporarily unavailable.`);
           return;
         }
 
@@ -3035,7 +2610,7 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
         if (sourceNote) {
           sourceNote.textContent = this.isCloudConnected
             ? "Cloud standings are synced from the connected Supabase project. Only completed assessment attempts are displayed."
-            : "Local Mode: only attempts saved in this browser are visible. Connect Supabase to compete on a shared global leaderboard.";
+            : "Cloud standings are temporarily unavailable; only this browser’s saved attempts are visible.";
         }
 
         if (!entries.length) {
@@ -3990,7 +3565,6 @@ grant execute on function public.rankers_challenge_leaderboard(uuid) to authenti
             this.closeCommandSearch();
             this.closeSubmitConfirmationModal();
             this.closeAuthModal();
-            this.closeBackendModal();
           }
 
           // Strict Anti-Copy Guard inside Active Test Mode
