@@ -45,7 +45,7 @@
       --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * {
+- {
       box-sizing: border-box;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -135,6 +135,19 @@
       user-select: none !important;
       -webkit-touch-callout: none !important;
     }
+
+    /* Featured global rankings */
+    .ranker-podium-card {
+      background: linear-gradient(145deg, rgba(24, 35, 57, 0.96), rgba(13, 19, 32, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 18px 45px -30px rgba(0, 0, 0, 0.9);
+      transition: transform 0.28s var(--ease-out-smooth), border-color 0.28s var(--ease-out-smooth);
+    }
+    .ranker-podium-card:hover { transform: translateY(-4px); border-color: rgba(99, 102, 241, 0.5); }
+    .ranker-podium-card.rank-first { border-color: rgba(250, 204, 21, 0.42); background: linear-gradient(145deg, rgba(75, 58, 23, 0.42), rgba(19, 25, 39, 0.98)); }
+    .ranker-tab-active { background: rgba(99, 102, 241, 0.2); color: #fff; border-color: rgba(129, 140, 248, 0.55); }
+    .ranker-tab-inactive { background: rgba(15, 23, 42, 0.65); color: #94a3b8; border-color: rgba(255, 255, 255, 0.08); }
+    .ranker-code { letter-spacing: 0.22em; font-variant-numeric: tabular-nums; }
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
@@ -336,6 +349,57 @@
         </div>
       </div>
 
+      <!-- Featured Global Leaderboard Section -->
+      <section class="relative py-12 sm:py-16 border-y border-indigo-500/15 bg-slate-950/35 overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none opacity-70" style="background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,.16), transparent 58%);"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-[0.22em] text-amber-300">The Rankers Index</span>
+              <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mt-2">The rankings take centre stage.</h2>
+              <p class="text-sm sm:text-base text-slate-400 mt-3 max-w-2xl">Every completed assessment is a chance to move up. See the leaders, measure your score, and take your place on the board.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="home-leaderboard-select" onchange="RankersApp.renderHomeLeaderboardPreview(this.value)" class="bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-400">
+              </select>
+              <button onclick="RankersApp.navigate('rankings')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-600/20">Explore All Rankings →</button>
+            </div>
+          </div>
+
+          <div id="home-leaderboard-podium" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <!-- Top three positions populated dynamically -->
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+            <div class="px-5 py-4 flex items-center justify-between gap-3 border-b border-white/10 bg-slate-900/60">
+              <div>
+                <div class="text-sm font-bold text-white">Next on the board</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Positions 4 onward • ranked by score, then completion time</div>
+              </div>
+              <span class="inline-flex items-center gap-2 text-[10px] uppercase tracking-wider font-bold text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live standings</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-950/35">
+                    <th class="py-3.5 px-5">Rank</th>
+                    <th class="py-3.5 px-5">Participant</th>
+                    <th class="py-3.5 px-5">Field</th>
+                    <th class="py-3.5 px-5 text-right">Score</th>
+                    <th class="py-3.5 px-5 text-right">Accuracy</th>
+                    <th class="py-3.5 px-5 text-right">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="home-leaderboard-tbody" class="divide-y divide-white/[0.06] text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p id="home-leaderboard-source-note" class="text-[11px] text-slate-500 mt-3">Cloud standings appear when Rankers is connected to Supabase. Local Mode shows attempts saved in this browser only.</p>
+        </div>
+      </section>
+
       <!-- Featured Fields Section -->
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-white/[0.06]">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -382,46 +446,6 @@
 
           <div id="discovery-fields-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Populated dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Your Real Leaderboard Preview Section -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-white/[0.06]">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Field Standings</span>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Live Leaderboard Preview</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              Zero fake bots. Displays only real completed attempts from your session or connected cloud database.
-            </p>
-          </div>
-          <div class="flex items-center gap-3">
-            <select id="home-leaderboard-select" onchange="RankersApp.renderHomeLeaderboardPreview(this.value)" class="bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-400">
-            </select>
-            <button onclick="RankersApp.navigate('rankings')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-white/10">
-              Full Rankings →
-            </button>
-          </div>
-        </div>
-
-        <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-white/10 text-xs font-semibold text-slate-400 bg-slate-900/60">
-                  <th class="py-3.5 px-5">Rank</th>
-                  <th class="py-3.5 px-5">Participant</th>
-                  <th class="py-3.5 px-5">Field</th>
-                  <th class="py-3.5 px-5 text-right">Score</th>
-                  <th class="py-3.5 px-5 text-right">Accuracy</th>
-                  <th class="py-3.5 px-5 text-right">Time</th>
-                </tr>
-              </thead>
-              <tbody id="home-leaderboard-tbody" class="divide-y divide-white/[0.06] text-sm">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -662,17 +686,13 @@
     <section id="view-rankings" class="view-section py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/10">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Real Attempt Records</span>
-          <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Field Rankings</h1>
-          <p class="text-slate-400 text-sm mt-1">
-            Each field has its own independent leaderboard. Only genuine completed attempts are listed here.
-          </p>
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">The Rankers Index</span>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Rankings</h1>
+          <p class="text-slate-400 text-sm mt-1">Compete across the global field or create a private leaderboard with friends.</p>
         </div>
-
         <div class="flex flex-wrap items-center gap-3">
           <select id="rankings-field-select" onchange="RankersApp.renderRankingsView(this.value)" class="bg-slate-900 border border-white/15 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-400">
           </select>
-
           <select id="rankings-sort-select" onchange="RankersApp.renderRankingsView()" class="bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-400">
             <option value="score">Sort by Highest Score</option>
             <option value="time">Sort by Fastest Time</option>
@@ -680,34 +700,148 @@
         </div>
       </div>
 
-      <!-- Leaderboard Table -->
-      <div class="mt-6 glass-panel rounded-2xl overflow-hidden border border-white/10">
-        <div class="p-4 bg-slate-900/60 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="font-display font-bold text-sm text-white" id="rankings-table-title">Pure Mathematics</span>
-            <span id="rankings-table-domain" class="px-2.5 py-0.5 rounded-full text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Academics</span>
+      <div class="flex flex-wrap gap-2 mt-6 mb-5" role="tablist" aria-label="Leaderboard type">
+        <button id="rankings-tab-global" onclick="RankersApp.setRankingsTab('global')" class="ranker-tab-active border px-5 py-2.5 rounded-xl text-xs font-bold">Global Leaderboard</button>
+        <button id="rankings-tab-friends" onclick="RankersApp.setRankingsTab('friends')" class="ranker-tab-inactive border px-5 py-2.5 rounded-xl text-xs font-bold">Friends & PvP</button>
+      </div>
+
+      <div id="rankings-global-panel" class="mt-2">
+        <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+          <div class="p-4 bg-slate-900/60 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-sm text-white" id="rankings-table-title">Pure Mathematics</span>
+              <span id="rankings-table-domain" class="px-2.5 py-0.5 rounded-full text-[11px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Academics</span>
+            </div>
+            <button onclick="RankersApp.launchAssessment(RankersApp.activeRankingFieldId)" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Take This Assessment →</button>
           </div>
-          <button onclick="RankersApp.launchAssessment(RankersApp.activeRankingFieldId)" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
-            Take This Assessment →
-          </button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-xs font-semibold text-slate-400 bg-slate-950/40">
+                  <th class="py-3.5 px-5">Rank</th>
+                  <th class="py-3.5 px-5">Participant</th>
+                  <th class="py-3.5 px-5 text-right">Score</th>
+                  <th class="py-3.5 px-5 text-right">Accuracy</th>
+                  <th class="py-3.5 px-5 text-right">Duration</th>
+                  <th class="py-3.5 px-5 text-right">Completed</th>
+                </tr>
+              </thead>
+              <tbody id="rankings-main-tbody" class="divide-y divide-white/[0.06] text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3">Global standings combine cloud attempts. In Local Mode, only this browser's saved attempts are available.</p>
+      </div>
+
+      <div id="rankings-friends-panel" class="hidden space-y-5">
+        <div id="friends-cloud-required" class="glass-panel rounded-2xl border border-amber-500/25 p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 text-xl">♧</div>
+            <div class="flex-1">
+              <h2 class="font-display text-lg font-bold text-white">Friends leaderboards need a cloud account</h2>
+              <p class="text-sm text-slate-400 mt-1 max-w-2xl">Connect Rankers to Supabase and sign in to create or join a group. Your group code and invite link will let friends join the same private leaderboard from their own devices.</p>
+              <div class="flex flex-wrap gap-2 mt-4">
+                <button onclick="RankersApp.openAuthModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Sign In / Create Account</button>
+                <button onclick="RankersApp.openBackendModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200">Connect Supabase</button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-white/10 text-xs font-semibold text-slate-400 bg-slate-950/40">
-                <th class="py-3.5 px-5">Rank</th>
-                <th class="py-3.5 px-5">Participant</th>
-                <th class="py-3.5 px-5 text-right">Score</th>
-                <th class="py-3.5 px-5 text-right">Accuracy</th>
-                <th class="py-3.5 px-5 text-right">Duration</th>
-                <th class="py-3.5 px-5 text-right">Completed</th>
-              </tr>
-            </thead>
-            <tbody id="rankings-main-tbody" class="divide-y divide-white/[0.06] text-sm">
-              <!-- Populated dynamically -->
-            </tbody>
-          </table>
+        <div id="friends-tools" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-panel rounded-2xl p-5 border border-white/10">
+              <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-indigo-300">Start a circle</span>
+              <h2 class="font-display text-lg font-bold text-white mt-1">Create a friends group</h2>
+              <p class="text-xs text-slate-400 mt-1">Give your group a name. Rankers will generate a unique 5-digit invite number.</p>
+              <div class="flex flex-col sm:flex-row gap-2 mt-4">
+                <input id="friend-group-name" type="text" maxlength="32" placeholder="e.g. Friday Quiz Crew" class="min-w-0 flex-1 bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400" />
+                <button onclick="RankersApp.createFriendGroup()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Create Group</button>
+              </div>
+            </div>
+            <div class="glass-panel rounded-2xl p-5 border border-white/10">
+              <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-sky-300">Have an invite?</span>
+              <h2 class="font-display text-lg font-bold text-white mt-1">Join with a group number</h2>
+              <p class="text-xs text-slate-400 mt-1">Enter the 4–5 digit number shared by your friend, or open their invite link.</p>
+              <div class="flex flex-col sm:flex-row gap-2 mt-4">
+                <input id="friend-group-code-input" type="text" maxlength="5" inputmode="numeric" pattern="[0-9]{4,5}" placeholder="5-digit group number" class="min-w-0 flex-1 bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white tracking-widest focus:outline-none focus:border-sky-400" />
+                <button onclick="RankersApp.joinFriendGroup()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">Join Group</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-emerald-300">Your private standings</span>
+                <h2 class="font-display text-xl font-bold text-white mt-1">Friends leaderboard</h2>
+                <p class="text-xs text-slate-400 mt-1">Compare each member's best score in the selected field.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="friend-group-select" onchange="RankersApp.selectFriendGroup(this.value)" class="min-w-[180px] bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-400">
+                  <option value="">No group yet</option>
+                </select>
+                <button onclick="RankersApp.fetchMyGroups()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200">Refresh</button>
+              </div>
+            </div>
+
+            <div id="friends-no-groups" class="p-8 text-center">
+              <div class="text-sm font-semibold text-white">Your circle starts here</div>
+              <p class="text-xs text-slate-400 mt-1">Create a group or enter a friend's 4–5 digit code to unlock your private leaderboard.</p>
+            </div>
+
+            <div id="friends-group-content" class="hidden">
+              <div class="p-5 sm:p-6 bg-slate-950/25 border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Selected group</div>
+                  <div id="friend-group-name-display" class="font-display text-lg font-bold text-white mt-1">—</div>
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider">Invite number</span>
+                    <span id="friend-group-code-display" class="ranker-code font-display text-xl font-extrabold text-indigo-200">-----</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="RankersApp.copyFriendGroupInvite()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-white">Copy Group Invite Link</button>
+                  <button onclick="RankersApp.createGroupChallenge()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-md shadow-indigo-600/20">Create PvP Challenge</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead><tr class="border-b border-white/10 bg-slate-900/50 text-[11px] uppercase tracking-wider text-slate-500"><th class="py-3 px-5">Rank</th><th class="py-3 px-5">Friend</th><th class="py-3 px-5 text-right">Best score</th><th class="py-3 px-5 text-right">Accuracy</th><th class="py-3 px-5 text-right">Time</th></tr></thead>
+                  <tbody id="friends-main-tbody" class="divide-y divide-white/[0.06] text-sm"><tr><td colspan="5" class="p-7 text-center text-xs text-slate-500">Loading friends leaderboard…</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="friend-challenge-card" class="hidden glass-panel rounded-2xl border border-indigo-500/25 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-indigo-300">Head-to-head</span>
+                <h2 class="font-display text-xl font-bold text-white mt-1">PvP challenge</h2>
+                <p id="friend-challenge-description" class="text-xs text-slate-400 mt-1">Invite your group to compete in this field.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="RankersApp.copyChallengeInvite()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-white">Copy Challenge Link</button>
+                <button onclick="RankersApp.launchChallengeAssessment()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Start PvP Assessment →</button>
+                <button onclick="RankersApp.clearActiveChallenge()" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-semibold text-slate-400">Close</button>
+              </div>
+            </div>
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div class="text-sm font-bold text-white">Challenge standings</div>
+                <div class="text-[11px] text-slate-500">Same field and timer • independently generated question sets • score first, faster time breaks ties</div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead><tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-500"><th class="py-3 px-4">Rank</th><th class="py-3 px-4">Player</th><th class="py-3 px-4 text-right">Score</th><th class="py-3 px-4 text-right">Accuracy</th><th class="py-3 px-4 text-right">Time</th></tr></thead>
+                  <tbody id="challenge-main-tbody" class="divide-y divide-white/[0.06] text-sm"><tr><td colspan="5" class="p-6 text-center text-xs text-slate-500">No challenge results yet. Be the first to play.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1035,17 +1169,293 @@ alter table public.rankers_profiles enable row level security;
 alter table public.rankers_attempts enable row level security;
 
 -- 5. Security Policies
+drop policy if exists "Public can read profiles" on public.rankers_profiles;
 create policy "Public can read profiles"
   on public.rankers_profiles for select using (true);
 
+drop policy if exists "Users can upsert own profile" on public.rankers_profiles;
 create policy "Users can upsert own profile"
   on public.rankers_profiles for insert with check (auth.uid() = id);
 
+drop policy if exists "Public can read leaderboards" on public.rankers_attempts;
 create policy "Public can read leaderboards"
   on public.rankers_attempts for select using (true);
 
+drop policy if exists "Anyone can insert completed test attempts" on public.rankers_attempts;
 create policy "Anyone can insert completed test attempts"
-  on public.rankers_attempts for insert with check (true);</pre>
+  on public.rankers_attempts for insert with check (true);
+
+-- 6. Friend Groups (4-5 digit invite numbers)
+create table if not exists public.rankers_groups (
+  id uuid default gen_random_uuid() primary key,
+  name text not null check (char_length(name) between 2 and 32),
+  invite_code text not null unique check (invite_code ~ '^[0-9]{5}$'),
+  created_by uuid references auth.users(id) on delete cascade not null,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.rankers_group_members (
+  group_id uuid references public.rankers_groups(id) on delete cascade not null,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  display_name text not null,
+  joined_at timestamptz default now(),
+  primary key (group_id, user_id)
+);
+
+-- 7. Shareable PvP challenge invitations and player results
+create table if not exists public.rankers_challenges (
+  id uuid default gen_random_uuid() primary key,
+  group_id uuid references public.rankers_groups(id) on delete cascade not null,
+  field_id text not null,
+  created_by uuid references auth.users(id) on delete cascade not null,
+  invite_token text not null unique,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.rankers_challenge_attempts (
+  id uuid default gen_random_uuid() primary key,
+  challenge_id uuid references public.rankers_challenges(id) on delete cascade not null,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  participant_name text not null,
+  score integer not null check (score between 0 and 1000),
+  accuracy integer not null check (accuracy between 0 and 100),
+  correct_count integer not null,
+  total_questions integer not null,
+  time_sec integer not null,
+  created_at timestamptz default now(),
+  unique (challenge_id, user_id)
+);
+
+create index if not exists idx_rankers_group_members_user on public.rankers_group_members(user_id);
+create index if not exists idx_rankers_challenges_group on public.rankers_challenges(group_id, created_at desc);
+create index if not exists idx_rankers_challenge_attempts_score on public.rankers_challenge_attempts(challenge_id, score desc, time_sec asc);
+
+alter table public.rankers_groups enable row level security;
+alter table public.rankers_group_members enable row level security;
+alter table public.rankers_challenges enable row level security;
+alter table public.rankers_challenge_attempts enable row level security;
+
+drop policy if exists "Group creators can read their groups" on public.rankers_groups;
+create policy "Group creators can read their groups"
+  on public.rankers_groups for select to authenticated using (created_by = auth.uid());
+
+drop policy if exists "Users can read their own group memberships" on public.rankers_group_members;
+create policy "Users can read their own group memberships"
+  on public.rankers_group_members for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "Challenge creators can read their challenges" on public.rankers_challenges;
+create policy "Challenge creators can read their challenges"
+  on public.rankers_challenges for select to authenticated using (created_by = auth.uid());
+
+drop policy if exists "Players can read their own challenge results" on public.rankers_challenge_attempts;
+create policy "Players can read their own challenge results"
+  on public.rankers_challenge_attempts for select to authenticated using (user_id = auth.uid());
+
+-- 8. Create a group and automatically add its creator
+create or replace function public.rankers_create_group(p_name text)
+returns table(group_id uuid, group_name text, invite_code text)
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_name text := trim(coalesce(p_name, ''));
+  v_code text;
+  v_group_id uuid;
+  v_display_name text;
+begin
+  if v_user_id is null then raise exception 'Sign in to create a friends group.'; end if;
+  if char_length(v_name) < 2 or char_length(v_name) > 32 then raise exception 'Group name must be 2–32 characters.'; end if;
+  v_display_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'display_name', ''), 'Ranker');
+  loop
+    v_code := floor(random() * 90000 + 10000)::int::text;
+    exit when not exists (select 1 from public.rankers_groups g where g.invite_code = v_code);
+  end loop;
+  insert into public.rankers_groups(name, invite_code, created_by)
+    values (v_name, v_code, v_user_id) returning id into v_group_id;
+  insert into public.rankers_group_members(group_id, user_id, display_name)
+    values (v_group_id, v_user_id, v_display_name)
+    on conflict (group_id, user_id) do nothing;
+  return query select g.id, g.name, g.invite_code from public.rankers_groups g where g.id = v_group_id;
+end;
+$$;
+
+-- 9. Join a group by its 4-5 digit invite number
+create or replace function public.rankers_join_group(p_code text)
+returns table(group_id uuid, group_name text, invite_code text)
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_group public.rankers_groups%rowtype;
+  v_display_name text;
+begin
+  if v_user_id is null then raise exception 'Sign in to join a friends group.'; end if;
+  if coalesce(p_code, '') !~ '^[0-9]{4,5}$' then raise exception 'Enter a valid 4–5 digit group number.'; end if;
+  select * into v_group from public.rankers_groups g where g.invite_code = p_code limit 1;
+  if v_group.id is null then raise exception 'No group was found for that invite number.'; end if;
+  v_display_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'display_name', ''), 'Ranker');
+  insert into public.rankers_group_members(group_id, user_id, display_name)
+    values (v_group.id, v_user_id, v_display_name)
+    on conflict (group_id, user_id) do update set display_name = excluded.display_name;
+  return query select v_group.id, v_group.name, v_group.invite_code;
+end;
+$$;
+
+-- 10. Return only groups the signed-in user belongs to
+create or replace function public.rankers_my_groups()
+returns table(group_id uuid, group_name text, invite_code text, member_count bigint, created_at timestamptz)
+language sql stable security definer set search_path = public
+as $$
+  select g.id, g.name, g.invite_code,
+         (select count(*) from public.rankers_group_members all_members where all_members.group_id = g.id),
+         g.created_at
+  from public.rankers_groups g
+  join public.rankers_group_members mine on mine.group_id = g.id
+  where mine.user_id = auth.uid()
+  order by g.created_at desc;
+$$;
+
+-- 11. Friends leaderboard: each member's personal best in one field
+create or replace function public.rankers_group_leaderboard(p_group_id uuid, p_field_id text)
+returns table(rank bigint, participant_name text, score integer, accuracy integer, correct_count integer, total_questions integer, time_sec integer, created_at timestamptz)
+language plpgsql stable security definer set search_path = public
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.rankers_group_members gm where gm.group_id = p_group_id and gm.user_id = auth.uid()
+  ) then raise exception 'You must be a member of this group to view its leaderboard.'; end if;
+  return query
+  with best as (
+    select distinct on (a.user_id)
+      a.participant_name, a.score, a.accuracy, a.correct_count, a.total_questions, a.time_sec, a.created_at
+    from public.rankers_attempts a
+    join public.rankers_group_members gm on gm.user_id = a.user_id
+    where gm.group_id = p_group_id and a.field_id = p_field_id and a.user_id is not null
+    order by a.user_id, a.score desc, a.time_sec asc, a.created_at desc
+  ), ranked as (
+    select row_number() over (order by b.score desc, b.time_sec asc, b.created_at asc) as place,
+           b.participant_name, b.score, b.accuracy, b.correct_count, b.total_questions, b.time_sec, b.created_at
+    from best b
+  )
+  select r.place, r.participant_name, r.score, r.accuracy, r.correct_count, r.total_questions, r.time_sec, r.created_at
+  from ranked r order by r.place;
+end;
+$$;
+
+-- 12. Create a shareable challenge for a group and a selected knowledge field
+create or replace function public.rankers_create_challenge(p_group_id uuid, p_field_id text)
+returns table(challenge_id uuid, invite_token text)
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_id uuid;
+  v_token text := replace(gen_random_uuid()::text, '-', '');
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.rankers_group_members gm where gm.group_id = p_group_id and gm.user_id = auth.uid()
+  ) then raise exception 'Join this group before creating a challenge.'; end if;
+  insert into public.rankers_challenges(group_id, field_id, created_by, invite_token)
+    values (p_group_id, p_field_id, auth.uid(), v_token) returning id into v_id;
+  return query select v_id, v_token;
+end;
+$$;
+
+-- 13. Open a challenge link; joining the challenge also joins its friend group
+create or replace function public.rankers_join_challenge(p_token text)
+returns table(challenge_id uuid, group_id uuid, field_id text, group_name text, invite_code text)
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_challenge public.rankers_challenges%rowtype;
+  v_group public.rankers_groups%rowtype;
+  v_display_name text;
+begin
+  if v_user_id is null then raise exception 'Sign in to join this challenge.'; end if;
+  select * into v_challenge from public.rankers_challenges c where c.invite_token = p_token limit 1;
+  if v_challenge.id is null then raise exception 'This challenge link is invalid or no longer available.'; end if;
+  select * into v_group from public.rankers_groups g where g.id = v_challenge.group_id;
+  v_display_name := coalesce(nullif(auth.jwt() -> 'user_metadata' ->> 'display_name', ''), 'Ranker');
+  insert into public.rankers_group_members(group_id, user_id, display_name)
+    values (v_group.id, v_user_id, v_display_name)
+    on conflict (group_id, user_id) do update set display_name = excluded.display_name;
+  return query select v_challenge.id, v_group.id, v_challenge.field_id, v_group.name, v_group.invite_code;
+end;
+$$;
+
+-- 14. Save or improve the signed-in player's best result for this challenge
+create or replace function public.rankers_record_challenge_attempt(
+  p_challenge_id uuid, p_score integer, p_accuracy integer, p_correct_count integer,
+  p_total_questions integer, p_time_sec integer, p_participant_name text
+)
+returns void language plpgsql security definer set search_path = public
+as $$
+declare
+  v_group_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in before submitting a PvP result.'; end if;
+  select c.group_id into v_group_id from public.rankers_challenges c where c.id = p_challenge_id;
+  if v_group_id is null or not exists (
+    select 1 from public.rankers_group_members gm where gm.group_id = v_group_id and gm.user_id = auth.uid()
+  ) then raise exception 'Join the challenge group before submitting a result.'; end if;
+  insert into public.rankers_challenge_attempts(
+    challenge_id, user_id, participant_name, score, accuracy, correct_count, total_questions, time_sec
+  ) values (
+    p_challenge_id, auth.uid(), coalesce(nullif(trim(p_participant_name), ''), 'Ranker'),
+    p_score, p_accuracy, p_correct_count, p_total_questions, p_time_sec
+  )
+  on conflict (challenge_id, user_id) do update set
+    participant_name = excluded.participant_name,
+    score = excluded.score,
+    accuracy = excluded.accuracy,
+    correct_count = excluded.correct_count,
+    total_questions = excluded.total_questions,
+    time_sec = excluded.time_sec,
+    created_at = now()
+  where excluded.score > rankers_challenge_attempts.score
+     or (excluded.score = rankers_challenge_attempts.score and excluded.time_sec < rankers_challenge_attempts.time_sec);
+end;
+$$;
+
+-- 15. Return the challenge standings to members of its group
+create or replace function public.rankers_challenge_leaderboard(p_challenge_id uuid)
+returns table(rank bigint, participant_name text, score integer, accuracy integer, correct_count integer, total_questions integer, time_sec integer, created_at timestamptz)
+language plpgsql stable security definer set search_path = public
+as $$
+declare
+  v_group_id uuid;
+begin
+  select c.group_id into v_group_id from public.rankers_challenges c where c.id = p_challenge_id;
+  if auth.uid() is null or v_group_id is null or not exists (
+    select 1 from public.rankers_group_members gm where gm.group_id = v_group_id and gm.user_id = auth.uid()
+  ) then raise exception 'You must be a member of this challenge group to view its standings.'; end if;
+  return query
+  select row_number() over (order by ca.score desc, ca.time_sec asc, ca.created_at asc) as place,
+         ca.participant_name, ca.score, ca.accuracy, ca.correct_count, ca.total_questions, ca.time_sec, ca.created_at
+  from public.rankers_challenge_attempts ca
+  where ca.challenge_id = p_challenge_id
+  order by ca.score desc, ca.time_sec asc, ca.created_at asc;
+end;
+$$;
+
+revoke all on function public.rankers_create_group(text) from public;
+revoke all on function public.rankers_join_group(text) from public;
+revoke all on function public.rankers_my_groups() from public;
+revoke all on function public.rankers_group_leaderboard(uuid, text) from public;
+revoke all on function public.rankers_create_challenge(uuid, text) from public;
+revoke all on function public.rankers_join_challenge(text) from public;
+revoke all on function public.rankers_record_challenge_attempt(uuid, integer, integer, integer, integer, integer, text) from public;
+revoke all on function public.rankers_challenge_leaderboard(uuid) from public;
+
+grant execute on function public.rankers_create_group(text) to authenticated;
+grant execute on function public.rankers_join_group(text) to authenticated;
+grant execute on function public.rankers_my_groups() to authenticated;
+grant execute on function public.rankers_group_leaderboard(uuid, text) to authenticated;
+grant execute on function public.rankers_create_challenge(uuid, text) to authenticated;
+grant execute on function public.rankers_join_challenge(text) to authenticated;
+grant execute on function public.rankers_record_challenge_attempt(uuid, integer, integer, integer, integer, integer, text) to authenticated;
+grant execute on function public.rankers_challenge_leaderboard(uuid) to authenticated;
+</pre>
         </div>
       </div>
     </div>
@@ -1115,9 +1525,9 @@ create policy "Anyone can insert completed test attempts"
        ========================================================================== -->
   <script>
     /**
-     * ============================================================================
-     * 1. DOMAIN TAXONOMY (13 Core Domains)
-     * ============================================================================
+- ============================================================================
+- 1. DOMAIN TAXONOMY (13 Core Domains)
+- ============================================================================
      */
     const RANKERS_DOMAINS = [
       { id: "ALL", name: "All Domains", icon: "🌐" },
@@ -1137,9 +1547,9 @@ create policy "Anyone can insert completed test attempts"
     ];
 
     /**
-     * ============================================================================
-     * 2. EXTENSIBLE FIELD CATALOGUE (26 Independent Fields across all 13 Domains)
-     * ============================================================================
+- ============================================================================
+- 2. EXTENSIBLE FIELD CATALOGUE (26 Independent Fields across all 13 Domains)
+- ============================================================================
      */
     const RANKERS_FIELDS = [
       {
@@ -1431,9 +1841,9 @@ create policy "Anyone can insert completed test attempts"
     ];
 
     /**
-     * ============================================================================
-     * 3. FULL 20-QUESTION ASSESSMENT BANKS FOR FLAGSHIP & SPECIALIZED FIELDS
-     * ============================================================================
+- ============================================================================
+- 3. FULL 20-QUESTION ASSESSMENT BANKS FOR FLAGSHIP & SPECIALIZED FIELDS
+- ============================================================================
      */
     const QUESTION_BANKS = {
       "FLD-ACA-001": [
@@ -1599,11 +2009,11 @@ create policy "Anyone can insert completed test attempts"
     };
 
     /**
-     * ============================================================================
-     * 4. DOMAIN-AWARE 20-QUESTION GENERATOR FOR ALL 26 CATALOGUE FIELDS
-     *    (Guarantees every single field in the 26-field directory has a complete,
-     *     balanced 20-question assessment ready to take immediately.)
-     * ============================================================================
+- ============================================================================
+- 4. DOMAIN-AWARE 20-QUESTION GENERATOR FOR ALL 26 CATALOGUE FIELDS
+-    (Guarantees every single field in the 26-field directory has a complete,
+-     balanced 20-question assessment ready to take immediately.)
+- ============================================================================
      */
     const SPECIALIZED_FIELD_CONCEPTS = {
       "FLD-TEC-008": [
@@ -1696,9 +2106,9 @@ create policy "Anyone can insert completed test attempts"
     }
 
     /**
-     * ============================================================================
-     * 5. SUPABASE CLOUD CONFIGURATION (Paste your free keys here or in the UI Modal)
-     * ============================================================================
+- ============================================================================
+- 5. SUPABASE CLOUD CONFIGURATION (Paste your free keys here or in the UI Modal)
+- ============================================================================
      */
     const DEFAULT_SUPABASE_URL = "https://zbjrrpqkziuqbqjgxxfx.supabase.co"; 
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_ouLjvDfW2D6ODdgahZqBjQ_dQ0v1Yd-";
@@ -1711,9 +2121,9 @@ create policy "Anyone can insert completed test attempts"
     };
 
     /**
-     * ============================================================================
-     * 6. MAIN APPLICATION CONTROLLER (RankersApp)
-     * ============================================================================
+- ============================================================================
+- 6. MAIN APPLICATION CONTROLLER (RankersApp)
+- ============================================================================
      */
     const RankersApp = {
       currentView: "index",
@@ -1726,6 +2136,15 @@ create policy "Anyone can insert completed test attempts"
       isCloudConnected: false,
       cloudUser: null,
       cloudAttemptsCache: [],
+      friendGroups: [],
+      activeGroupId: null,
+      friendsLeaderboardCache: [],
+      activeChallengeId: null,
+      activeChallengeFieldId: null,
+      challengeInviteUrl: "",
+      pendingInviteCode: null,
+      pendingChallengeToken: null,
+      rankingsTab: "global",
 
       // Local Persistent User State (Zero fake bots!)
       userProfile: {
@@ -1751,10 +2170,18 @@ create policy "Anyone can insert completed test attempts"
 
       async init() {
         this.loadLocalState();
+        this.readIncomingInvite();
         await this.initSupabaseClient();
         this.populateSelectDropdowns();
         this.renderAllViews();
         this.bindKeyboardShortcuts();
+        if (this.cloudUser) {
+          await this.processIncomingInvites();
+          await this.fetchMyGroups();
+        } else if (this.pendingInviteCode || this.pendingChallengeToken) {
+          this.openAuthModal();
+          this.showToast("Sign in to accept your Rankers invitation.");
+        }
       },
 
       loadLocalState() {
@@ -1770,6 +2197,10 @@ create policy "Anyone can insert completed test attempts"
               this.attemptsLedger = parsed;
             }
           }
+          this.activeChallengeId = localStorage.getItem("rankers_active_challenge_id") || null;
+          this.activeChallengeFieldId = localStorage.getItem("rankers_active_challenge_field") || null;
+          this.challengeInviteUrl = localStorage.getItem("rankers_active_challenge_url") || "";
+          this.activeGroupId = localStorage.getItem("rankers_active_group_id") || null;
         } catch (err) {
           console.warn("Local storage load warning:", err);
         }
@@ -1785,8 +2216,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * SUPABASE CLOUD BACKEND INTEGRATION
-       * ------------------------------------------------------------------------ */
+- SUPABASE CLOUD BACKEND INTEGRATION
+- ------------------------------------------------------------------------ */
       getSupabaseCredentials() {
         const storedUrl = localStorage.getItem(STORAGE_KEYS.SB_URL) || DEFAULT_SUPABASE_URL;
         const storedKey = localStorage.getItem(STORAGE_KEYS.SB_KEY) || DEFAULT_SUPABASE_ANON_KEY;
@@ -1880,6 +2311,337 @@ create policy "Anyone can insert completed test attempts"
         }
       },
 
+      readIncomingInvite() {
+        try {
+          const params = new URLSearchParams(window.location.search || "");
+          this.pendingInviteCode = params.get("group") || null;
+          this.pendingChallengeToken = params.get("challenge") || null;
+          if (this.pendingChallengeToken) {
+            this.challengeInviteUrl = `${this.getInviteBaseUrl()}?challenge=${encodeURIComponent(this.pendingChallengeToken)}`;
+          }
+        } catch (err) {
+          console.warn("Invite link could not be read:", err);
+        }
+      },
+
+      getInviteBaseUrl() {
+        return window.location.origin + window.location.pathname;
+      },
+
+      async requireFriendsCloudAccount() {
+        if (!this.isCloudConnected || !this.supabase) {
+          this.showToast("Connect the Supabase cloud backend before using friends and PvP.");
+          this.openBackendModal();
+          return false;
+        }
+        if (!this.cloudUser) {
+          this.showToast("Sign in or create an account to use friends and PvP.");
+          this.openAuthModal();
+          return false;
+        }
+        return true;
+      },
+
+      async processIncomingInvites() {
+        if (!this.cloudUser || !this.supabase) return;
+        if (this.pendingInviteCode) {
+          const code = this.pendingInviteCode;
+          this.pendingInviteCode = null;
+          await this.joinFriendGroupCode(code, false);
+        }
+        if (this.pendingChallengeToken) {
+          const token = this.pendingChallengeToken;
+          this.pendingChallengeToken = null;
+          const { data, error } = await this.supabase.rpc("rankers_join_challenge", { p_token: token });
+          const challenge = Array.isArray(data) ? data[0] : data;
+          if (error || !challenge) {
+            this.showToast(error ? error.message : "This challenge link could not be opened.");
+          } else {
+            this.activeChallengeId = challenge.challenge_id;
+            this.activeChallengeFieldId = challenge.field_id;
+            this.activeGroupId = challenge.group_id;
+            localStorage.setItem("rankers_active_challenge_id", this.activeChallengeId);
+            localStorage.setItem("rankers_active_challenge_field", this.activeChallengeFieldId);
+            localStorage.setItem("rankers_active_challenge_url", this.challengeInviteUrl);
+            localStorage.setItem("rankers_active_group_id", this.activeGroupId);
+            this.activeRankingFieldId = challenge.field_id;
+            const fieldSelect = document.getElementById("rankings-field-select");
+            if (fieldSelect) fieldSelect.value = challenge.field_id;
+            this.showToast(`Challenge joined: ${challenge.group_name}. You're in!`);
+            await this.fetchMyGroups();
+            this.setRankingsTab("friends");
+            if (this.currentView !== "rankings") this.navigate("rankings");
+            await this.loadChallengeLeaderboard();
+          }
+        }
+        if (!this.pendingInviteCode && !this.pendingChallengeToken) {
+          try {
+            const cleanUrl = window.location.pathname + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+          } catch (err) {}
+        }
+      },
+
+      async fetchMyGroups() {
+        if (!this.isCloudConnected || !this.supabase || !this.cloudUser) {
+          this.friendGroups = [];
+          this.renderFriendsPanel();
+          return;
+        }
+        const { data, error } = await this.supabase.rpc("rankers_my_groups");
+        if (error) {
+          console.warn("Friends groups fetch note:", error);
+          this.renderFriendsPanel();
+          if (this.rankingsTab === "friends") this.showToast("Friends setup isn't installed yet. Run the updated SQL from Backend Connector.");
+          return;
+        }
+        this.friendGroups = Array.isArray(data) ? data : [];
+        if (!this.friendGroups.some(g => g.group_id === this.activeGroupId)) {
+          this.activeGroupId = this.friendGroups.length ? this.friendGroups[0].group_id : null;
+        }
+        if (this.activeGroupId) localStorage.setItem("rankers_active_group_id", this.activeGroupId);
+        else localStorage.removeItem("rankers_active_group_id");
+        this.renderFriendsPanel();
+        if (this.activeGroupId) await this.loadFriendLeaderboard();
+        if (this.activeChallengeId) await this.loadChallengeLeaderboard();
+      },
+
+      renderFriendsPanel() {
+        const cloudRequired = document.getElementById("friends-cloud-required");
+        const tools = document.getElementById("friends-tools");
+        const isReady = !!(this.isCloudConnected && this.supabase && this.cloudUser);
+        if (cloudRequired) cloudRequired.classList.toggle("hidden", isReady);
+        if (tools) tools.classList.toggle("hidden", !isReady);
+        if (!isReady) return;
+
+        const groupSelect = document.getElementById("friend-group-select");
+        const noGroups = document.getElementById("friends-no-groups");
+        const groupContent = document.getElementById("friends-group-content");
+        if (groupSelect) {
+          groupSelect.innerHTML = this.friendGroups.map(g =>
+            `<option value="${this.escapeHtml(g.group_id)}">${this.escapeHtml(g.group_name)} (${g.member_count} members)</option>`
+          ).join("") || '<option value="">No group yet</option>';
+          groupSelect.value = this.activeGroupId || "";
+        }
+        const activeGroup = this.friendGroups.find(g => g.group_id === this.activeGroupId);
+        if (noGroups) noGroups.classList.toggle("hidden", !!activeGroup);
+        if (groupContent) groupContent.classList.toggle("hidden", !activeGroup);
+        if (activeGroup) {
+          document.getElementById("friend-group-name-display").textContent = activeGroup.group_name;
+          document.getElementById("friend-group-code-display").textContent = activeGroup.invite_code;
+        }
+
+        const challengeCard = document.getElementById("friend-challenge-card");
+        if (challengeCard) challengeCard.classList.toggle("hidden", !this.activeChallengeId);
+        if (this.activeChallengeId) {
+          const field = RANKERS_FIELDS.find(f => f.id === this.activeChallengeFieldId) || RANKERS_FIELDS[0];
+          const desc = document.getElementById("friend-challenge-description");
+          if (desc) desc.textContent = `${field.title} • Share the challenge link with your group, then compare your best score.`;
+        }
+      },
+
+      setRankingsTab(tab) {
+        this.rankingsTab = tab === "friends" ? "friends" : "global";
+        const globalPanel = document.getElementById("rankings-global-panel");
+        const friendsPanel = document.getElementById("rankings-friends-panel");
+        const globalTab = document.getElementById("rankings-tab-global");
+        const friendsTab = document.getElementById("rankings-tab-friends");
+        if (globalPanel) globalPanel.classList.toggle("hidden", this.rankingsTab !== "global");
+        if (friendsPanel) friendsPanel.classList.toggle("hidden", this.rankingsTab !== "friends");
+        if (globalTab) globalTab.className = `${this.rankingsTab === "global" ? "ranker-tab-active" : "ranker-tab-inactive"} border px-5 py-2.5 rounded-xl text-xs font-bold`;
+        if (friendsTab) friendsTab.className = `${this.rankingsTab === "friends" ? "ranker-tab-active" : "ranker-tab-inactive"} border px-5 py-2.5 rounded-xl text-xs font-bold`;
+        if (this.rankingsTab === "friends") {
+          this.renderFriendsPanel();
+          if (this.cloudUser && this.friendGroups.length === 0) this.fetchMyGroups();
+          else if (this.activeGroupId) this.loadFriendLeaderboard();
+          if (this.activeChallengeId) this.loadChallengeLeaderboard();
+        }
+      },
+
+      async createFriendGroup() {
+        if (!(await this.requireFriendsCloudAccount())) return;
+        const nameInput = document.getElementById("friend-group-name");
+        const groupName = (nameInput.value || "").trim();
+        if (groupName.length < 2 || groupName.length > 32) {
+          this.showToast("Choose a group name between 2 and 32 characters.");
+          return;
+        }
+        const { data, error } = await this.supabase.rpc("rankers_create_group", { p_name: groupName });
+        const created = Array.isArray(data) ? data[0] : data;
+        if (error || !created) {
+          this.showToast(error ? error.message : "The group could not be created. Run the updated Supabase SQL first.");
+          return;
+        }
+        this.activeGroupId = created.group_id;
+        localStorage.setItem("rankers_active_group_id", this.activeGroupId);
+        nameInput.value = "";
+        await this.fetchMyGroups();
+        this.setRankingsTab("friends");
+        this.showToast(`Group created! Invite number: ${created.invite_code}`);
+      },
+
+      async joinFriendGroup() {
+        const input = document.getElementById("friend-group-code-input");
+        await this.joinFriendGroupCode((input.value || "").trim(), true);
+      },
+
+      async joinFriendGroupCode(code, notify) {
+        if (!(await this.requireFriendsCloudAccount())) return false;
+        if (!/^[0-9]{4,5}$/.test(code)) {
+          this.showToast("Enter a valid 4–5 digit group number.");
+          return false;
+        }
+        const { data, error } = await this.supabase.rpc("rankers_join_group", { p_code: code });
+        const joined = Array.isArray(data) ? data[0] : data;
+        if (error || !joined) {
+          this.showToast(error ? error.message : "That group number could not be found.");
+          return false;
+        }
+        this.activeGroupId = joined.group_id;
+        localStorage.setItem("rankers_active_group_id", this.activeGroupId);
+        const codeInput = document.getElementById("friend-group-code-input");
+        if (codeInput) codeInput.value = "";
+        await this.fetchMyGroups();
+        this.setRankingsTab("friends");
+        if (this.currentView !== "rankings") this.navigate("rankings");
+        if (notify !== false) this.showToast(`Joined ${joined.group_name}!`);
+        return true;
+      },
+
+      async selectFriendGroup(groupId) {
+        this.activeGroupId = groupId || null;
+        if (this.activeGroupId) localStorage.setItem("rankers_active_group_id", this.activeGroupId);
+        else localStorage.removeItem("rankers_active_group_id");
+        this.renderFriendsPanel();
+        await this.loadFriendLeaderboard();
+      },
+
+      async loadFriendLeaderboard() {
+        const tbody = document.getElementById("friends-main-tbody");
+        if (!tbody) return;
+        if (!this.activeGroupId) {
+          tbody.innerHTML = '<tr><td colspan="5" class="p-7 text-center text-xs text-slate-500">Create or join a group to see friends rankings.</td></tr>';
+          return;
+        }
+        const { data, error } = await this.supabase.rpc("rankers_group_leaderboard", {
+          p_group_id: this.activeGroupId,
+          p_field_id: this.activeRankingFieldId
+        });
+        if (error) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-7 text-center text-xs text-rose-300">${this.escapeHtml(error.message)}</td></tr>`;
+          return;
+        }
+        const rows = Array.isArray(data) ? data : [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="p-7 text-center text-xs text-slate-400">No members have completed this field yet. Start a PvP challenge to get the first scores on the board.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(row => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-3.5 px-5 font-display font-bold ${row.rank === 1 ? "text-amber-300" : "text-indigo-300"}">#${row.rank}</td>
+            <td class="py-3.5 px-5 font-semibold text-white">${this.escapeHtml(row.participant_name)}</td>
+            <td class="py-3.5 px-5 text-right font-display font-bold text-white">${row.score} <span class="text-xs font-normal text-slate-500">/ 1000</span></td>
+            <td class="py-3.5 px-5 text-right text-emerald-300">${row.accuracy}%</td>
+            <td class="py-3.5 px-5 text-right text-slate-300">${this.formatSeconds(row.time_sec)}</td>
+          </tr>
+        `).join("");
+      },
+
+      copyFriendGroupInvite() {
+        const group = this.friendGroups.find(g => g.group_id === this.activeGroupId);
+        if (!group) {
+          this.showToast("Create or select a group first.");
+          return;
+        }
+        const link = `${this.getInviteBaseUrl()}?group=${encodeURIComponent(group.invite_code)}`;
+        this.copyTextToClipboard(link, "Group invite link copied!");
+      },
+
+      async createGroupChallenge() {
+        if (!(await this.requireFriendsCloudAccount())) return;
+        if (!this.activeGroupId) {
+          this.showToast("Create or select a friends group first.");
+          return;
+        }
+        const fieldId = this.activeRankingFieldId;
+        const { data, error } = await this.supabase.rpc("rankers_create_challenge", {
+          p_group_id: this.activeGroupId,
+          p_field_id: fieldId
+        });
+        const challenge = Array.isArray(data) ? data[0] : data;
+        if (error || !challenge) {
+          this.showToast(error ? error.message : "Challenge could not be created.");
+          return;
+        }
+        this.activeChallengeId = challenge.challenge_id;
+        this.activeChallengeFieldId = fieldId;
+        this.challengeInviteUrl = `${this.getInviteBaseUrl()}?challenge=${encodeURIComponent(challenge.invite_token)}`;
+        localStorage.setItem("rankers_active_challenge_id", this.activeChallengeId);
+        localStorage.setItem("rankers_active_challenge_field", this.activeChallengeFieldId);
+        localStorage.setItem("rankers_active_challenge_url", this.challengeInviteUrl);
+        this.renderFriendsPanel();
+        await this.loadChallengeLeaderboard();
+        this.showToast("PvP challenge created. Share the challenge link with your friends!");
+      },
+
+      copyChallengeInvite() {
+        if (!this.challengeInviteUrl && this.activeChallengeId) {
+          this.showToast("Open the original challenge link again to regenerate its share URL.");
+          return;
+        }
+        if (!this.challengeInviteUrl) {
+          this.showToast("Create or join a PvP challenge first.");
+          return;
+        }
+        this.copyTextToClipboard(this.challengeInviteUrl, "PvP challenge link copied!");
+      },
+
+      async launchChallengeAssessment() {
+        if (!(await this.requireFriendsCloudAccount())) return;
+        if (!this.activeChallengeId || !this.activeChallengeFieldId) {
+          this.showToast("Create or open a challenge first.");
+          return;
+        }
+        await this.launchAssessment(this.activeChallengeFieldId, this.activeChallengeId);
+      },
+
+      async loadChallengeLeaderboard() {
+        const tbody = document.getElementById("challenge-main-tbody");
+        if (!tbody || !this.activeChallengeId || !this.supabase) return;
+        const { data, error } = await this.supabase.rpc("rankers_challenge_leaderboard", {
+          p_challenge_id: this.activeChallengeId
+        });
+        if (error) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-xs text-rose-300">${this.escapeHtml(error.message)}</td></tr>`;
+          return;
+        }
+        const rows = Array.isArray(data) ? data : [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-xs text-slate-500">No challenge results yet. Start the assessment and invite your friends to beat your score.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(row => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-3 px-4 font-display font-bold ${row.rank === 1 ? "text-amber-300" : "text-indigo-300"}">#${row.rank}</td>
+            <td class="py-3 px-4 font-semibold text-white">${this.escapeHtml(row.participant_name)}</td>
+            <td class="py-3 px-4 text-right font-display font-bold text-white">${row.score} <span class="text-xs font-normal text-slate-500">/ 1000</span></td>
+            <td class="py-3 px-4 text-right text-emerald-300">${row.accuracy}%</td>
+            <td class="py-3 px-4 text-right text-slate-300">${this.formatSeconds(row.time_sec)}</td>
+          </tr>
+        `).join("");
+      },
+
+      clearActiveChallenge() {
+        this.activeChallengeId = null;
+        this.activeChallengeFieldId = null;
+        this.challengeInviteUrl = "";
+        localStorage.removeItem("rankers_active_challenge_id");
+        localStorage.removeItem("rankers_active_challenge_field");
+        localStorage.removeItem("rankers_active_challenge_url");
+        this.renderFriendsPanel();
+        this.showToast("Challenge closed on this device. Existing results remain saved.");
+      },
+
       openBackendModal() {
         const { url, key } = this.getSupabaseCredentials();
         document.getElementById("sb-url-input").value = url;
@@ -1901,6 +2663,10 @@ create policy "Anyone can insert completed test attempts"
         localStorage.setItem(STORAGE_KEYS.SB_URL, url);
         localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
         await this.initSupabaseClient();
+        if (this.cloudUser) {
+          await this.processIncomingInvites();
+          await this.fetchMyGroups();
+        }
         this.closeBackendModal();
         this.showToast("☁️ Connected to Cloud Backend!");
       },
@@ -1924,8 +2690,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * AUTHENTICATION & DISPLAY NAME MODAL
-       * ------------------------------------------------------------------------ */
+- AUTHENTICATION & DISPLAY NAME MODAL
+- ------------------------------------------------------------------------ */
       openAuthModal() {
         document.getElementById("auth-name-input").value = this.userProfile.displayName !== "You" ? this.userProfile.displayName : "";
         const formBox = document.getElementById("auth-form-container");
@@ -1986,6 +2752,8 @@ create policy "Anyone can insert completed test attempts"
         }
 
         this.updateCloudStatusUI();
+        await this.processIncomingInvites();
+        await this.fetchMyGroups();
         this.closeAuthModal();
         this.showToast(`🎉 Account created for ${nameVal}!`);
       },
@@ -2026,6 +2794,8 @@ create policy "Anyone can insert completed test attempts"
         }
         await this.fetchCloudLeaderboards();
         this.updateCloudStatusUI();
+        await this.processIncomingInvites();
+        await this.fetchMyGroups();
         this.renderAllViews();
         this.closeAuthModal();
         this.showToast(`Welcome back, ${this.userProfile.displayName}!`);
@@ -2036,14 +2806,17 @@ create policy "Anyone can insert completed test attempts"
           await this.supabase.auth.signOut();
         }
         this.cloudUser = null;
+        this.friendGroups = [];
+        this.friendsLeaderboardCache = [];
         this.updateCloudStatusUI();
+        this.renderFriendsPanel();
         this.closeAuthModal();
         this.showToast("Signed out of Cloud account.");
       },
 
       /* ------------------------------------------------------------------------
-       * STRICT ANTI-COPY PROTECTION IN TEST MODE
-       * ------------------------------------------------------------------------ */
+- STRICT ANTI-COPY PROTECTION IN TEST MODE
+- ------------------------------------------------------------------------ */
       blockTestCopy(event) {
         if (event) {
           event.preventDefault();
@@ -2054,8 +2827,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * NAVIGATION & VIEW ROUTER
-       * ------------------------------------------------------------------------ */
+- NAVIGATION & VIEW ROUTER
+- ------------------------------------------------------------------------ */
       navigate(viewName) {
         if (this.currentView === "test" && viewName !== "test" && viewName !== "results" && this.session.active) {
           this.stopTimer();
@@ -2078,7 +2851,10 @@ create policy "Anyone can insert completed test attempts"
         if (dropdown) dropdown.classList.add("hidden");
 
         if (viewName === "explore") this.renderExploreCatalogue();
-        if (viewName === "rankings") this.renderRankingsView();
+        if (viewName === "rankings") {
+          this.renderRankingsView();
+          if (this.cloudUser && this.isCloudConnected) this.fetchMyGroups();
+        }
         if (viewName === "profile") this.renderProfileView();
         if (viewName === "index") this.renderLandingView();
 
@@ -2091,8 +2867,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * RENDER ALL VIEWS (NO FAKE BOTS)
-       * ------------------------------------------------------------------------ */
+- RENDER ALL VIEWS (NO FAKE BOTS)
+- ------------------------------------------------------------------------ */
       renderAllViews() {
         this.updateNavbarUserStats();
         this.renderLandingView();
@@ -2247,43 +3023,82 @@ create policy "Anyone can insert completed test attempts"
         const selectEl = document.getElementById("home-leaderboard-select");
         const fieldId = selectedFieldId || (selectEl ? selectEl.value : "FLD-ACA-001");
         const tbody = document.getElementById("home-leaderboard-tbody");
+        const podium = document.getElementById("home-leaderboard-podium");
+        const sourceNote = document.getElementById("home-leaderboard-source-note");
         if (!tbody) return;
 
         const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
         const entries = this.getCombinedAttemptsForField(fieldId)
           .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.timeSec - b.timeSec))
-          .slice(0, 6);
+          .slice(0, 10);
 
-        if (entries.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="6" class="py-10 px-6 text-center">
-                <div class="text-sm font-semibold text-white">No attempts recorded for ${field.title} yet</div>
-                <p class="text-xs text-slate-400 mt-1">Be the first to complete a timed assessment in this field and claim Rank #1.</p>
-                <button onclick="RankersApp.launchAssessment('${field.id}')" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
-                  Take ${field.title} Test →
-                </button>
-              </td>
-            </tr>
+        if (sourceNote) {
+          sourceNote.textContent = this.isCloudConnected
+            ? "Cloud standings are synced from the connected Supabase project. Only completed assessment attempts are displayed."
+            : "Local Mode: only attempts saved in this browser are visible. Connect Supabase to compete on a shared global leaderboard.";
+        }
+
+        if (!entries.length) {
+          if (podium) podium.innerHTML = `
+            <div class="sm:col-span-3 glass-card rounded-2xl p-7 sm:p-9 text-center border border-indigo-500/20">
+              <div class="text-[10px] uppercase tracking-[0.22em] text-indigo-300 font-bold">The first position is open</div>
+              <div class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">Claim Rank #1</div>
+              <p class="text-xs sm:text-sm text-slate-400 mt-2">No attempts have been recorded for ${this.escapeHtml(field.title)} yet. Set the first benchmark.</p>
+              <button onclick="RankersApp.launchAssessment('${field.id}')" class="mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Take the ${this.escapeHtml(field.title)} assessment →</button>
+            </div>
           `;
+          tbody.innerHTML = '<tr><td colspan="6" class="py-4 px-5 text-center text-xs text-slate-500">No further ranked attempts yet.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = entries.map((entry, idx) => `
+        if (podium) {
+          const podiumItems = entries.slice(0, 3);
+          const podiumFallbacks = [
+            { rank: 1, label: "The top spot is open" },
+            { rank: 2, label: "Second place is open" },
+            { rank: 3, label: "Third place is open" }
+          ];
+          podium.innerHTML = [0, 1, 2].map(idx => {
+            const entry = podiumItems[idx];
+            if (!entry) {
+              return `
+                <div class="ranker-podium-card rounded-2xl p-5 min-h-[158px] flex flex-col justify-between opacity-60">
+                  <div class="flex items-center justify-between"><span class="text-[10px] uppercase tracking-[0.18em] text-slate-500 font-bold">Rank #${idx + 1}</span><span class="text-lg text-slate-600">◇</span></div>
+                  <div><div class="text-sm font-semibold text-slate-400">${podiumFallbacks[idx].label}</div><div class="text-xs text-slate-600 mt-1">Be among the first to rank</div></div>
+                </div>
+              `;
+            }
+            const isFirst = idx === 0;
+            const rankTone = isFirst ? "text-amber-300" : idx === 1 ? "text-slate-200" : "text-orange-300";
+            return `
+              <div class="ranker-podium-card ${isFirst ? "rank-first" : ""} rounded-2xl p-5 min-h-[158px] flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-3"><span class="text-[10px] uppercase tracking-[0.18em] ${rankTone} font-extrabold">${isFirst ? "Champion • Rank #1" : `Rank #${idx + 1}`}</span><span class="font-display text-2xl font-extrabold ${rankTone}">${idx === 0 ? "Ⅰ" : idx === 1 ? "Ⅱ" : "Ⅲ"}</span></div>
+                <div class="min-w-0"><div class="text-sm sm:text-base font-bold text-white truncate">${this.escapeHtml(entry.participantName || "Participant")}</div><div class="text-[11px] text-slate-400 mt-1">${entry.accuracy}% accuracy • ${this.formatSeconds(entry.timeSec)}</div></div>
+                <div class="flex items-end justify-between gap-2"><div class="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums">${entry.score}<span class="text-xs font-medium text-slate-500"> / 1000</span></div><span class="text-[10px] uppercase tracking-wider text-slate-500">${this.escapeHtml(field.title)}</span></div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const remaining = entries.slice(3);
+        if (!remaining.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-4 px-5 text-center text-xs text-slate-500">The podium above shows every current ranked attempt. More positions will appear as players complete assessments.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = remaining.map((entry, idx) => `
           <tr class="hover:bg-white/[0.03]">
-            <td class="py-3.5 px-5 font-display font-bold text-indigo-300">#${idx + 1}</td>
-            <td class="py-3.5 px-5 font-medium text-white">${this.escapeHtml(entry.participantName || this.userProfile.displayName)}</td>
-            <td class="py-3.5 px-5 text-slate-300 text-xs">${field.title}</td>
+            <td class="py-3.5 px-5 font-display font-bold text-slate-300">#${idx + 4}</td>
+            <td class="py-3.5 px-5 font-semibold text-white">${this.escapeHtml(entry.participantName || this.userProfile.displayName)}</td>
+            <td class="py-3.5 px-5 text-slate-300 text-xs">${this.escapeHtml(field.title)}</td>
             <td class="py-3.5 px-5 text-right font-display font-bold text-white">${entry.score} <span class="text-xs font-normal text-slate-400">/ 1000</span></td>
             <td class="py-3.5 px-5 text-right text-emerald-300">${entry.accuracy}%</td>
             <td class="py-3.5 px-5 text-right text-slate-400">${this.formatSeconds(entry.timeSec)}</td>
           </tr>
         `).join("");
       },
-
       /* ------------------------------------------------------------------------
-       * HERO LIVE SEARCH & COMMAND MODAL
-       * ------------------------------------------------------------------------ */
+- HERO LIVE SEARCH & COMMAND MODAL
+- ------------------------------------------------------------------------ */
       handleHeroSearch(query) {
         const dropdown = document.getElementById("hero-search-dropdown");
         if (!dropdown) return;
@@ -2357,8 +3172,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * EXPLORE DIRECTORY VIEW (explore.html)
-       * ------------------------------------------------------------------------ */
+- EXPLORE DIRECTORY VIEW (explore.html)
+- ------------------------------------------------------------------------ */
       filterByDomainAndExplore(domainId) {
         this.activeDomainFilter = domainId;
         this.renderExploreDomainPills();
@@ -2421,8 +3236,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * INDIVIDUAL FIELD OVERVIEW (field.html)
-       * ------------------------------------------------------------------------ */
+- INDIVIDUAL FIELD OVERVIEW (field.html)
+- ------------------------------------------------------------------------ */
       openFieldOverview(fieldId) {
         const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
         this.activeFieldId = field.id;
@@ -2526,7 +3341,7 @@ create policy "Anyone can insert completed test attempts"
         return txt.value;
       },
 
-      async launchAssessment(fieldId) {
+      async launchAssessment(fieldId, challengeId) {
         const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
         this.showToast(`Preparing 20-question assessment for ${field.title}...`);
 
@@ -2610,7 +3425,8 @@ create policy "Anyone can insert completed test attempts"
           timeRemainingSec: field.timeLimitSec,
           timeTotalSec: field.timeLimitSec,
           timerInterval: null,
-          lastResult: null
+          lastResult: null,
+          challengeId: challengeId || null
         };
 
         document.getElementById("test-field-badge").textContent = field.domain;
@@ -2825,7 +3641,8 @@ create policy "Anyone can insert completed test attempts"
           correctCount,
           totalQuestions: questions.length,
           timeSec: timeUsedSec,
-          date: new Date().toISOString().split("T")[0]
+          date: new Date().toISOString().split("T")[0],
+          challengeId: this.session.challengeId || null
         };
 
         this.attemptsLedger.unshift(attemptRecord);
@@ -2845,9 +3662,29 @@ create policy "Anyone can insert completed test attempts"
               time_sec: attemptRecord.timeSec
             });
             await this.fetchCloudLeaderboards();
+            if (attemptRecord.challengeId && this.cloudUser) {
+              const { error: challengeError } = await this.supabase.rpc("rankers_record_challenge_attempt", {
+                p_challenge_id: attemptRecord.challengeId,
+                p_score: attemptRecord.score,
+                p_accuracy: attemptRecord.accuracy,
+                p_correct_count: attemptRecord.correctCount,
+                p_total_questions: attemptRecord.totalQuestions,
+                p_time_sec: attemptRecord.timeSec,
+                p_participant_name: attemptRecord.participantName
+              });
+              if (challengeError) {
+                console.warn("PvP result sync note:", challengeError);
+                this.showToast("Your global score was saved, but the PvP result could not be synced.");
+              } else {
+                await this.loadChallengeLeaderboard();
+                await this.loadFriendLeaderboard();
+              }
+            }
           } catch (e) {
             console.warn("Cloud attempt insert notice:", e);
           }
+        } else if (attemptRecord.challengeId) {
+          this.showToast("PvP results need a signed-in cloud account. Your local score was saved.");
         }
 
         this.updateNavbarUserStats();
@@ -2916,6 +3753,7 @@ create policy "Anyone can insert completed test attempts"
               <button onclick="RankersApp.launchAssessment('${field.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-white/10">
                 Retake Assessment
               </button>
+              ${record.challengeId ? `<button onclick="RankersApp.navigate('rankings'); RankersApp.setRankingsTab('friends')" class="px-4 py-2.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 text-xs font-semibold text-violet-200 border border-violet-500/30">View PvP Standings →</button>` : ""}
               <button onclick="RankersApp.navigate('profile')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-white/10">
                 Go to Profile
               </button>
@@ -2932,8 +3770,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * GLOBAL RANKINGS VIEW (rankings.html)
-       * ------------------------------------------------------------------------ */
+- GLOBAL RANKINGS VIEW (rankings.html)
+- ------------------------------------------------------------------------ */
       renderRankingsView(selectedFieldId) {
         const selectEl = document.getElementById("rankings-field-select");
         if (selectedFieldId) {
@@ -2960,32 +3798,31 @@ create policy "Anyone can insert completed test attempts"
           tbody.innerHTML = `
             <tr>
               <td colspan="6" class="py-12 px-6 text-center">
-                <div class="text-base font-bold text-white">No leaderboard records for ${field.title} yet</div>
-                <p class="text-xs text-slate-400 mt-1">Only real completed tests appear here. Take the assessment now to set the benchmark!</p>
-                <button onclick="RankersApp.launchAssessment('${field.id}')" class="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
-                  Start ${field.title} Assessment →
-                </button>
+                <div class="text-base font-bold text-white">No leaderboard records for ${this.escapeHtml(field.title)} yet</div>
+                <p class="text-xs text-slate-400 mt-1">Only completed assessment attempts appear here. Take the assessment to set the first benchmark.</p>
+                <button onclick="RankersApp.launchAssessment('${field.id}')" class="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Start ${this.escapeHtml(field.title)} Assessment →</button>
               </td>
             </tr>
           `;
-          return;
+        } else {
+          tbody.innerHTML = entries.map((entry, idx) => `
+            <tr class="hover:bg-white/[0.03]">
+              <td class="py-3.5 px-5 font-display font-bold ${idx === 0 ? "text-amber-300" : "text-indigo-300"}">#${idx + 1}</td>
+              <td class="py-3.5 px-5 font-semibold text-white">${this.escapeHtml(entry.participantName || this.userProfile.displayName)}</td>
+              <td class="py-3.5 px-5 text-right font-display font-bold text-white">${entry.score} <span class="text-xs font-normal text-slate-400">/ 1000</span></td>
+              <td class="py-3.5 px-5 text-right text-emerald-300">${entry.accuracy}% (${entry.correctCount}/${entry.totalQuestions})</td>
+              <td class="py-3.5 px-5 text-right text-slate-300">${this.formatSeconds(entry.timeSec)}</td>
+              <td class="py-3.5 px-5 text-right text-xs text-slate-400">${this.escapeHtml(entry.date)}</td>
+            </tr>
+          `).join("");
         }
 
-        tbody.innerHTML = entries.map((entry, idx) => `
-          <tr class="hover:bg-white/[0.03]">
-            <td class="py-3.5 px-5 font-display font-bold text-indigo-300">#${idx + 1}</td>
-            <td class="py-3.5 px-5 font-semibold text-white">${this.escapeHtml(entry.participantName || this.userProfile.displayName)}</td>
-            <td class="py-3.5 px-5 text-right font-display font-bold text-white">${entry.score} <span class="text-xs font-normal text-slate-400">/ 1000</span></td>
-            <td class="py-3.5 px-5 text-right text-emerald-300">${entry.accuracy}% (${entry.correctCount}/${entry.totalQuestions})</td>
-            <td class="py-3.5 px-5 text-right text-slate-300">${this.formatSeconds(entry.timeSec)}</td>
-            <td class="py-3.5 px-5 text-right text-xs text-slate-400">${entry.date}</td>
-          </tr>
-        `).join("");
+        this.renderFriendsPanel();
+        this.setRankingsTab(this.rankingsTab || "global");
       },
-
       /* ------------------------------------------------------------------------
-       * IDENTITY DASHBOARD PROFILE VIEW (profile.html)
-       * ------------------------------------------------------------------------ */
+- IDENTITY DASHBOARD PROFILE VIEW (profile.html)
+- ------------------------------------------------------------------------ */
       renderProfileView() {
         const displayName = this.userProfile.displayName || "You";
         const initial = displayName.charAt(0).toUpperCase();
@@ -3138,8 +3975,8 @@ create policy "Anyone can insert completed test attempts"
       },
 
       /* ------------------------------------------------------------------------
-       * UTILITIES & KEYBOARD SHORTCUTS
-       * ------------------------------------------------------------------------ */
+- UTILITIES & KEYBOARD SHORTCUTS
+- ------------------------------------------------------------------------ */
       bindKeyboardShortcuts() {
         window.addEventListener("keydown", e => {
           // Ctrl+K / Cmd+K Quick Search
