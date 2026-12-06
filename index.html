@@ -198,8 +198,10 @@
 
       <!-- Right Controls: Cloud Status + Quick Search + Auth + Profile Pill -->
       <div class="flex items-center gap-2.5">
-       
-
+        <button onclick="RankersApp.openBackendModal()" id="nav-cloud-status-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-xs font-medium text-slate-300" title="Configure Free Supabase Cloud Backend">
+          <span id="nav-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="nav-cloud-label" class="hidden lg:inline">Local Mode</span>
+        </button>
 
         <button onclick="RankersApp.openCommandSearch()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-800 border border-white/10 text-xs text-slate-300" title="Quick Search (Ctrl+K)">
           <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -238,7 +240,7 @@
       <button onclick="RankersApp.navigate('rankings'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5">Rankings</button>
       <button onclick="RankersApp.navigate('how-it-works'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5">How It Works</button>
       <button onclick="RankersApp.navigate('profile'); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/5">Profile</button>
-     
+      <button onclick="RankersApp.openBackendModal(); RankersApp.toggleMobileMenu();" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-indigo-300 hover:bg-white/5">Cloud Backend Setup</button>
     </div>
   </header>
 
@@ -741,7 +743,10 @@
 
           <!-- Actions -->
           <div class="flex flex-wrap items-center gap-3">
-                      <button onclick="RankersApp.copyProfileVerificationCard()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20">
+            <button onclick="RankersApp.openBackendModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-indigo-500/30 text-xs font-semibold text-indigo-300">
+              <span>☁️ Cloud Backend Setup</span>
+            </button>
+            <button onclick="RankersApp.copyProfileVerificationCard()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20">
               <span>Share Summary</span>
             </button>
             <button onclick="RankersApp.resetDemoHistory()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs text-slate-300 hover:text-rose-300">
@@ -926,7 +931,7 @@
           <input id="auth-name-input" type="text" placeholder="e.g. Aryan, Alex, Nova..." class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address (for Cloud Sync)</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address (for Supabase Cloud Sync)</label>
           <input id="auth-email-input" type="email" placeholder="you@example.com" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
@@ -944,14 +949,16 @@
         </div>
 
         <div class="pt-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
-                  </div>
+          <span>Haven't connected Supabase yet?</span>
+          <button onclick="RankersApp.closeAuthModal(); RankersApp.openBackendModal();" class="text-indigo-400 hover:underline font-medium">Open Cloud Setup →</button>
+        </div>
       </div>
 
       <!-- Logged In Status -->
       <div id="auth-loggedin-container" class="hidden mt-5 space-y-4">
         <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
           <div class="font-bold text-white text-sm" id="auth-current-email">Signed in</div>
-          <p class="mt-1 text-emerald-300/90">Your test attempts are synced directly with the cloud database.</p>
+          <p class="mt-1 text-emerald-300/90">Your test attempts are synced directly with your Supabase cloud database.</p>
         </div>
         <button onclick="RankersApp.handleSupabaseSignOut()" class="w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-200">
           Sign Out
@@ -966,7 +973,7 @@
       <div class="flex items-center justify-between pb-4 border-b border-white/10">
         <div>
           <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">100% Free Cloud Database</div>
-          <h3 class="font-display text-xl font-bold text-white">Backend Connector</h3>
+          <h3 class="font-display text-xl font-bold text-white">Supabase Backend Connector</h3>
         </div>
         <button onclick="RankersApp.closeBackendModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-400 hover:text-white">✕</button>
       </div>
@@ -1096,7 +1103,7 @@ create policy "Anyone can insert completed test attempts"
         <div>
           <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-3">Cloud & Privacy</h4>
           <ul class="space-y-2 text-xs text-slate-400">
-           
+            <li><button onclick="RankersApp.openBackendModal()" class="hover:text-indigo-300 text-indigo-400 font-medium">Supabase Cloud Setup</button></li>
             <li><button onclick="RankersApp.openAuthModal()" class="hover:text-white">Sign In / Account</button></li>
             <li><button onclick="RankersApp.showToast('All scores are stored cleanly in your browser or connected Supabase project.')" class="hover:text-white">Privacy Policy</button></li>
           </ul>
@@ -1104,7 +1111,7 @@ create policy "Anyone can insert completed test attempts"
       </div>
 
       <div class="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-        <div>© 2026 RANKERS Platform. Built for fast, static hosting & cloud scaling.</div>
+        <div>© 2026 RANKERS Platform. Built for fast, static hosting & Supabase cloud scaling.</div>
         <div>Knowledge has a rank.</div>
       </div>
     </div>
@@ -1700,8 +1707,8 @@ create policy "Anyone can insert completed test attempts"
      * 5. SUPABASE CLOUD CONFIGURATION (Paste your free keys here or in the UI Modal)
      * ============================================================================
      */
-    const DEFAULT_SUPABASE_URL = "https://zbjrrpqkziuqbqjgxxfx.supabase.co"; 
-    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_ouLjvDfW2D6ODdgahZqBjQ_dQ0v1Yd-";
+    const DEFAULT_SUPABASE_URL = ""; 
+    const DEFAULT_SUPABASE_ANON_KEY = "";
 
     const STORAGE_KEYS = {
       USER_PROFILE: "rankers_clean_profile_v3",
@@ -1902,7 +1909,7 @@ create policy "Anyone can insert completed test attempts"
         localStorage.setItem(STORAGE_KEYS.SB_KEY, key);
         await this.initSupabaseClient();
         this.closeBackendModal();
-        this.showToast("☁️ Connected to Cloud Backend!");
+        this.showToast("☁️ Connected to Supabase Cloud Backend!");
       },
 
       disconnectSupabaseConfig() {
@@ -2008,7 +2015,7 @@ create policy "Anyone can insert completed test attempts"
         }
 
         if (!email || !password) {
-          this.showToast("Enter your email and password to sign in to Cloud.");
+          this.showToast("Enter your email and password to sign in to Supabase Cloud.");
           return;
         }
 
@@ -2494,94 +2501,13 @@ create policy "Anyone can insert completed test attempts"
 
         this.navigate("field");
       },
-/* ------------------------------------------------------------------------
-- REUSABLE ASSESSMENT ENGINE (test.html)
-- ------------------------------------------------------------------------ */
-      getExternalCategoryMap(fieldId) {
-        const map = {
-          "FLD-ACA-001": 19, // Science: Mathematics
-          "FLD-SCI-002": 17, // Science & Nature
-          "FLD-PRG-003": 18, // Science: Computers
-          "FLD-SPO-004": 21, // Sports
-          "FLD-HIS-006": 23, // History
-          "FLD-TEC-008": 18, // Computers & AI
-          "FLD-ART-010": 10, // Books & Literature
-          "FLD-ENT-012": 11, // Film
-          "FLD-GEN-013": 22, // Geography
-          "FLD-SCI-014": 17, // Biology / Science
-          "FLD-TEC-015": 18, // Cybersecurity / Computers
-          "FLD-SPO-017": 21, // Sports / F1
-          "FLD-ART-022": 12, // Music
-          "FLD-HIS-023": 23, // History
-          "FLD-SCI-024": 17, // Chemistry / Science
-          "FLD-ENT-025": 15, // Video Games
-          "FLD-GEN-026": 9   // General Knowledge
-        };
-        return map[fieldId] || 9;
-      },
 
-      decodeHtmlEntities(str) {
-        const txt = document.createElement("textarea");
-        txt.innerHTML = str;
-        return txt.value;
-      },
-
-      async launchAssessment(fieldId) {
+      /* ------------------------------------------------------------------------
+       * REUSABLE ASSESSMENT ENGINE (test.html)
+       * ------------------------------------------------------------------------ */
+      launchAssessment(fieldId) {
         const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
-        this.showToast(`Preparing 20-question assessment for ${field.title}...`);
-
-        let rawBank = [];
-
-        // 1. Try pulling 20 random questions from your Supabase Cloud Table first
-        if (this.isCloudConnected && this.supabase) {
-          try {
-            const { data, error } = await this.supabase.rpc("get_random_assessment", {
-              p_field_id: field.id
-            });
-            if (!error && Array.isArray(data) && data.length >= 20) {
-              rawBank = data.map((row, idx) => ({
-                id: row.id || `SB-${idx + 1}`,
-                tier: row.tier,
-                prompt: row.prompt,
-                options: [row.option_a, row.option_b, row.option_c, row.option_d],
-                correctIndex: row.correct_index
-              }));
-            }
-          } catch (err) {
-            console.warn("Supabase question fetch fallback:", err);
-          }
-        }
-
-        // 2. If not in Supabase & not one of the custom-authored flagship banks, pull live from OpenTriviaDB API!
-        if (rawBank.length < 20 && !QUESTION_BANKS[field.id]) {
-          try {
-            const catId = this.getExternalCategoryMap(field.id);
-            const res = await fetch(`https://opentdb.com/api.php?amount=20&category=${catId}&type=multiple`);
-            const json = await res.json();
-            if (json && json.response_code === 0 && Array.isArray(json.results) && json.results.length >= 20) {
-              rawBank = json.results.map((item, idx) => {
-                const tierMap = { easy: "FOUNDATIONAL", medium: "ANALYTICAL", hard: "MASTER" };
-                return {
-                  id: `API-${idx + 1}`,
-                  tier: tierMap[item.difficulty] || "ANALYTICAL",
-                  prompt: this.decodeHtmlEntities(item.question),
-                  options: [
-                    this.decodeHtmlEntities(item.correct_answer),
-                    ...item.incorrect_answers.map(ans => this.decodeHtmlEntities(ans))
-                  ],
-                  correctIndex: 0
-                };
-              });
-            }
-          } catch (apiErr) {
-            console.warn("Live trivia API offline fallback:", apiErr);
-          }
-        }
-
-        // 3. Final fallback to built-in local question bank
-        if (rawBank.length < 20) {
-          rawBank = getFieldQuestionBank(field.id);
-        }
+        const rawBank = getFieldQuestionBank(field.id);
 
         // Shuffle options for each question so correct answer is not always option A
         const preparedQuestions = rawBank.slice(0, 20).map((q, idx) => {
