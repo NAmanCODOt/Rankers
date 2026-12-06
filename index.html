@@ -2309,8 +2309,9 @@ const DEFAULT_SUPABASE_URL = "https://zbjrrpqkziuqbqjgxxfx.supabase.co";
 const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_ouLjvDfW2D6ODdgahZqBjQ_dQ0v1Yd-";
 
 const STORAGE_KEYS = {
-USER_PROFILE: "rankers_clean_profile_v3",
-ATTEMPTS_LEDGER: "rankers_clean_attempts_v3",
+  USER_PROFILE: "rankers_clean_profile_v3",
+  ATTEMPTS_LEDGER: "rankers_clean_attempts_v3",
+  ACTIVE_SESSION: "rankers_active_test_session_v3",
 };
 
 /**
@@ -2368,6 +2369,7 @@ await this.initSupabaseClient();
 this.populateSelectDropdowns();
 this.renderAllViews();
 this.bindKeyboardShortcuts();
+  this.restoreActiveSessionIfAny();
 if (this.cloudUser) {
 await this.processIncomingInvites();
 await this.fetchMyGroups();
@@ -2400,14 +2402,93 @@ console.warn("Local storage load warning:", err);
 },
 
 saveLocalState() {
-try {
-localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(this.userProfile));
-localStorage.setItem(STORAGE_KEYS.ATTEMPTS_LEDGER, JSON.stringify(this.attemptsLedger));
-} catch (err) {
-console.warn("Local storage save warning:", err);
-}
+  try {
+    localStorage.setItem(STORAGE_KEYS.USER_PROFILE, JSON.stringify(this.userProfile));
+    localStorage.setItem(STORAGE_KEYS.ATTEMPTS_LEDGER, JSON.stringify(this.attemptsLedger));
+  } catch (err) {
+    console.warn("Local storage save warning:", err);
+  }
 },
 
+saveActiveSession() {
+  try {
+    if (!this.session || !this.session.active) {
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+      return;
+    }
+    const payload = {
+      active: true,
+      fieldId: this.session.fieldId,
+      questions: this.session.questions,
+      currentIndex: this.session.currentIndex,
+      answers: this.session.answers,
+      flagged: this.session.flagged,
+      timeRemainingSec: this.session.timeRemainingSec,
+      timeTotalSec: this.session.timeTotalSec,
+      challengeId: this.session.challengeId || null,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(payload));
+  } catch (err) {
+    console.warn("Could not save active test session:", err);
+  }
+},
+
+clearActiveSession() {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+  } catch (err) {}
+},
+
+restoreActiveSessionIfAny() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.active || !Array.isArray(saved.questions) || !saved.questions.length) {
+      this.clearActiveSession();
+      return false;
+    }
+
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - (saved.savedAt || Date.now())) / 1000));
+    const adjustedTimeRemaining = Math.max(0, (saved.timeRemainingSec || 0) - elapsedSec);
+
+    const field = RANKERS_FIELDS.find(f => f.id === saved.fieldId) || RANKERS_FIELDS[0];
+    this.stopTimer();
+
+    this.session = {
+      active: true,
+      fieldId: field.id,
+      questions: saved.questions,
+      currentIndex: Math.min(saved.questions.length - 1, Math.max(0, saved.currentIndex || 0)),
+      answers: saved.answers || {},
+      flagged: saved.flagged || {},
+      timeRemainingSec: adjustedTimeRemaining,
+      timeTotalSec: saved.timeTotalSec || field.timeLimitSec,
+      timerInterval: null,
+      lastResult: null,
+      challengeId: saved.challengeId || null
+    };
+
+    document.getElementById("test-field-badge").textContent = field.domain;
+    document.getElementById("test-field-title").textContent = field.title;
+
+    this.navigate("test");
+    this.renderCurrentQuestion();
+
+    if (adjustedTimeRemaining <= 0) {
+      this.showToast("⏱️ Time expired while away — submitting your saved answers...");
+      this.finalizeAssessment();
+    } else {
+      this.startTimer();
+      this.showToast("🔄 Resumed your in-progress assessment!");
+    }
+    return true;
+  } catch (err) {
+    this.clearActiveSession();
+    return false;
+  }
+},
 /* ------------------------------------------------------------------------
 - SUPABASE CLOUD BACKEND INTEGRATION
 - ------------------------------------------------------------------------ */
@@ -2971,6 +3052,7 @@ navigate(viewName) {
 if (this.currentView === "test" && viewName !== "test" && viewName !== "results" && this.session.active) {
 this.stopTimer();
 this.session.active = false;
+  this.clearActiveSession()
 }
 
 this.currentView = viewName;
@@ -3577,6 +3659,7 @@ this.startTimer();
 
 startTimer() {
 this.updateTimerDisplay();
+  this.saveActiveSession();
 this.session.timerInterval = setInterval(() => {
 if (!this.session.active) return;
 this.session.timeRemainingSec--;
@@ -3605,7 +3688,7 @@ renderCurrentQuestion() {
 const { questions, currentIndex, answers, flagged } = this.session;
 const q = questions[currentIndex];
 if (!q) return;
-
+this.saveActiveSession();
 const total = questions.length;
 const answeredCount = Object.keys(answers).length;
 const flaggedCount = Object.keys(flagged).filter(k => flagged[k]).length;
@@ -3742,7 +3825,7 @@ async finalizeAssessment() {
 this.closeSubmitConfirmationModal();
 this.stopTimer();
 this.session.active = false;
-
+this.clearActiveSession();
 const { fieldId, questions, answers, timeRemainingSec, timeTotalSec } = this.session;
 const field = RANKERS_FIELDS.find(f => f.id === fieldId) || RANKERS_FIELDS[0];
 
@@ -4193,7 +4276,6 @@ toast.classList.add("hidden");
 }, 3400);
 }
 };
-
 const RankersScrollUX = {
   init() {
     this.heroTitle = document.getElementById("hero-title-scroll");
@@ -4248,8 +4330,8 @@ const RankersScrollUX = {
 };
 
 window.addEventListener("DOMContentLoaded", () => {
-RankersApp.init();
-RankersScrollUX.init();
+  RankersApp.init();
+  RankersScrollUX.init();
 });
 </script>
 </body>
